@@ -16,11 +16,11 @@ export function EnterGate({ entered, onEnter }) {
         className="gate__enter"
         disabled={!ready}
         onClick={() => {
-          audio.play()
+          audio.unlock()
           onEnter()
         }}
       >
-        {ready ? 'Enter — sound on' : `Loading ${Math.round(progress)}%`}
+        {ready ? 'Enter' : `Loading ${Math.round(progress)}%`}
       </button>
       <p className="gate__hint">best with headphones · scroll to move</p>
     </div>

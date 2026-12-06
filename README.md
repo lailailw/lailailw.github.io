@@ -2,11 +2,21 @@
 
 Scroll-driven short film built with React Three Fiber.
 
-| Chapter | Shots | Scroll | Content |
+| Chapter | Shot | Scroll | Content |
 |---|---|---|---|
-| City | 01 → 02 (live 3D umbrella) → 03 | 0 – 0.38 | Hero, captions, About |
-| Lighter | 04 | 0.38 – 0.60 | Flame ignites at 0.45 → Experience 01 |
-| Exhale | 05 | 0.60 – 1.0 | Live smoke → Experience 02–04 → résumé download |
+| City | 01 → 02 (live 3D umbrella) → 03 | 0 – 0.27 | Hero, captions, About |
+| Lighter | 04 | 0.27 – 0.42 | Flame ignites → Experience 01 |
+| Exhale | 05 | 0.42 – 0.64 | Live smoke → Experience 02–04 → résumé download |
+| Desk | 06 | 0.64 – 0.85 | Live monitor types each project → Selected work |
+| Room | 08 | 0.85 – 1.0 | AFK space: hotspots, playlist, lightning, idle drift |
+
+Chapter slices live in `src/scene/timeline.js`; every text window in `src/content.js` is chapter-local (0..1),
+so a chapter can be resized without touching copy.
+
+**AFK room hotspots:** monitor → all projects · lamp → on/off · window → lightning · him → subtitle lines ·
+bottles → play/pause music · desk → contact. Music fades in when the room becomes interactive (unless the visitor
+paused it). After 25 s without input the UI hides and the camera drifts ("afk"); any input wakes it.
+Lightning also strikes on its own every 14–30 s.
 
 Chapter cuts are hidden by a full-screen smoke veil (`src/scene/Veil.jsx`); each chapter lives at its own x offset.
 
@@ -25,6 +35,9 @@ npm run dev      # http://localhost:5173
 | 2.5D plate shader | `src/scene/DepthPlate.jsx` |
 | Rain / umbrella / billboard | `src/scene/Rain.jsx`, `Umbrella.jsx`, `Billboard.jsx` |
 | Lighter flame + sparks / smoke | `src/scene/Flame.jsx`, `Smoke.jsx` |
+| Live monitor screens | `src/scene/Monitor.jsx` |
+| AFK room (hotspots, lightning, auto music) | `src/scene/Room.jsx`, `src/ui/store.js` |
+| Playlist | `src/ui/audio.js` (songs listed in `content.js`) |
 | Post FX (bloom, grain, vignette) | `src/scene/Experience.jsx` |
 
 ## Swapping in real assets
@@ -36,5 +49,9 @@ npm run dev      # http://localhost:5173
   Re-measure both in `layout.js` for the new render.
 - **Depth maps:** `public/plates/shotNN_depth.png` (white = near). The current ones are hand-made blobs from
   `scripts/fake_depth.py`. Replace them with Depth Anything V2 output for real parallax.
-- **Song:** put it at `public/audio/soundtrack.mp3`. The sound toggle appears automatically.
+- **Songs:** `public/audio/song1-3.mp3` + covers (copied from the previous site). Edit the list in `content.js`.
+- **Projects:** `content.projects` — `url: null` shows "Private · NDA", `'#'` shows "Demo link coming soon".
+  `code` lines are what the monitor types.
+- **Monitors / hotspots:** screen rects and hotspot anchors are uv points in `layout.js` (`PLATE6`, `PLATE8`);
+  the screen's flat depth is stamped into the depth map by `scripts/fake_depth.py`.
 - **Resume:** `public/resume.pdf`. Experience copy in `content.js` is condensed from it.

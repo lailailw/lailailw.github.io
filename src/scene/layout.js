@@ -55,3 +55,42 @@ export const PLATE5 = {
   position: [200, 0, 0],
   mouthUv: [0.4, 0.36],
 }
+
+// ---------- chapter 4: desk / projects ----------
+export const PLATE6 = {
+  src: '/plates/shot06.jpg',
+  depth: '/plates/shot06_depth.png',
+  size: 16,
+  depthScale: 2,
+  edge: 0.02, // monitor touches the right edge of the placeholder crop
+  position: [300, 0, 0],
+  screen: { uv: [0.826, 0.247, 0.995, 0.458], depth: 0.3 }, // u0 v0 u1 v1, flat depth stamped in the depth map
+  lampUv: [0.635, 0.31],
+}
+
+// ---------- chapter 5: AFK room ----------
+export const PLATE8 = {
+  src: '/plates/shot08.jpg',
+  depth: '/plates/shot08_depth.png',
+  size: 16,
+  depthScale: 2,
+  position: [400, 0, 0],
+  screen: { uv: [0.874, 0.274, 0.984, 0.386], depth: 0.3 },
+  lampUv: [0.79, 0.235],
+  // hotspot anchors: [u, v, depth 0..1]
+  hotspots: {
+    monitor: [0.93, 0.33, 0.3],
+    lamp: [0.8, 0.27, 0.35],
+    window: [0.56, 0.3, 0.05],
+    man: [0.33, 0.31, 0.55],
+    music: [0.17, 0.36, 0.5],
+    contact: [0.72, 0.42, 0.35],
+  },
+}
+
+/** world rect for a uv box on a plate (lift = depth * depthScale + 0.04) */
+export function screenRect(plate) {
+  const [u0, v0, u1, v1] = plate.screen.uv
+  const c = uvToWorld(plate, [(u0 + u1) / 2, (v0 + v1) / 2], plate.screen.depth * plate.depthScale + 0.04)
+  return { position: c, width: (u1 - u0) * plate.size, height: (v1 - v0) * plate.size }
+}

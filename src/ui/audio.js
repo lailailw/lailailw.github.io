@@ -1,25 +1,70 @@
 import { content } from '../content'
 
-// Single soundtrack element. Missing file is fine: the toggle just hides.
+// Playlist for the AI songs. Must be unlocked by a user gesture (the enter gate) before it can play.
 const el = typeof Audio !== 'undefined' ? new Audio() : null
 const listeners = new Set()
+const emit = () => listeners.forEach((f) => f())
+let fadeRaf
+
 export const audio = {
   available: false,
   playing: false,
-  play() {
-    if (!el || !this.available) return
-    el.play().then(() => this.set(true)).catch(() => {})
+  userPaused: false, // never auto-start again once the visitor paused
+  index: 0,
+  get song() {
+    return content.songs[this.index]
+  },
+  load(i) {
+    if (!el) return
+    this.index = (i + content.songs.length) % content.songs.length
+    el.src = this.song.src
+    emit()
+  },
+  unlock() {
+    // a muted play inside the click handler lets later programmatic play() calls through
+    if (!el) return
+    el.muted = true
+    el.play().then(() => { el.pause(); el.muted = false }).catch(() => { el.muted = false })
+  },
+  play({ fade = 0 } = {}) {
+    if (!el) return
+    cancelAnimationFrame(fadeRaf)
+    const target = 0.6
+    el.volume = fade ? 0 : target
+    el.play()
+      .then(() => {
+        this.playing = true
+        this.userPaused = false
+        emit()
+        if (fade) {
+          const t0 = performance.now()
+          const step = () => {
+            el.volume = Math.min(target, ((performance.now() - t0) / fade) * target)
+            if (el.volume < target) fadeRaf = requestAnimationFrame(step)
+          }
+          step()
+        }
+      })
+      .catch(() => {})
   },
   pause() {
     el?.pause()
-    this.set(false)
+    this.playing = false
+    this.userPaused = true
+    emit()
   },
   toggle() {
     this.playing ? this.pause() : this.play()
   },
-  set(v) {
-    this.playing = v
-    listeners.forEach((f) => f())
+  next() {
+    const was = this.playing
+    this.load(this.index + 1)
+    if (was) this.play()
+  },
+  prev() {
+    const was = this.playing
+    this.load(this.index - 1)
+    if (was) this.play()
   },
   subscribe(f) {
     listeners.add(f)
@@ -28,16 +73,11 @@ export const audio = {
 }
 
 if (el) {
-  el.loop = true
-  el.volume = 0.6
   el.preload = 'auto'
   el.addEventListener('canplay', () => {
     audio.available = true
-    listeners.forEach((f) => f())
+    emit()
   })
-  el.addEventListener('error', () => {
-    audio.available = false
-    listeners.forEach((f) => f())
-  })
-  el.src = content.audio
+  el.addEventListener('ended', () => audio.next())
+  audio.load(0)
 }

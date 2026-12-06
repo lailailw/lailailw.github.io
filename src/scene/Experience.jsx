@@ -9,22 +9,52 @@ import { Billboard } from './Billboard'
 import { Flame } from './Flame'
 import { Smoke } from './Smoke'
 import { Veil } from './Veil'
-import { director, scroll } from '../scroll'
+import { Monitor } from './Monitor'
+import { RoomDriver, Hotspots, flashLevel } from './Room'
+import { director } from '../scroll'
+import { ui } from '../ui/store'
+import { content } from '../content'
 import { IGNITE } from './timeline'
-import { PLATE1, UMBRELLA, PLATE3, PLATE4, PLATE5, uvToWorld } from './layout'
+import { PLATE1, UMBRELLA, PLATE3, PLATE4, PLATE5, PLATE6, PLATE8, uvToWorld, screenRect } from './layout'
 
 const { smoothstep } = MathUtils
 const inCity = () => director.chapter === 'city'
 const plate1Opacity = () => (inCity() ? smoothstep(director.camZ, 1.6, 3.4) : 0)
 const plate3Opacity = () => (inCity() ? smoothstep(director.t, 0.55, 0.8) : 0)
 
-// lighter: catches at IGNITE, flickers on
-const flameLevel = () => (director.chapter === 'lighter' ? smoothstep(scroll.current, IGNITE - 0.004, IGNITE + 0.012) : 0)
+// lighter: catches at IGNITE (lighter-local), flickers on
+const flameLevel = () => (director.chapter === 'lighter' ? smoothstep(director.local, IGNITE - 0.02, IGNITE + 0.06) : 0)
 const plate4Exposure = () => 0.32 + flameLevel() * 0.45
 
 // flame sits on the nozzle; lift it off the depth-displaced plate surface
 const flamePos = uvToWorld(PLATE4, PLATE4.flameBaseUv, 0.95 * PLATE4.depthScale + 0.1)
 const mouthPos = uvToWorld(PLATE5, PLATE5.mouthUv, 0.8 * PLATE5.depthScale + 0.2)
+
+// desk: monitor types the project in view
+const isDesk = () => director.chapter === 'desk'
+const deskProject = () => {
+  const list = content.projects
+  let i = 0
+  for (let k = 0; k < list.length; k++) if (director.local >= list[k].from - 0.02) i = k
+  return list[i]
+}
+const deskScreen = () => {
+  const pr = deskProject()
+  return { key: pr.name, title: `~/projects/${pr.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, lines: pr.code }
+}
+
+// room: lamp toggles, lightning flashes, idle terminal
+const isRoom = () => director.chapter === 'room'
+const lampTarget = { v: 1 }
+const lampLevel = () => {
+  lampTarget.v += ((ui.lamp ? 1 : 0) - lampTarget.v) * 0.12
+  return lampTarget.v * (0.92 + Math.sin(performance.now() * 0.0021) * 0.03)
+}
+const roomScreen = () => ({
+  key: 'afk',
+  title: '~ zsh — afk',
+  lines: ['$ git commit -m "one more fix"', '$ npm run build', '✓ built in 0.3s', '$ sleep', 'zsh: command not found: sleep', '$ _'],
+})
 
 export function Experience() {
   return (
@@ -54,6 +84,7 @@ export function Experience() {
       <DepthPlate
         {...PLATE4}
         lightUv={PLATE4.flameUv}
+        maskPainted
         opacity={() => (director.chapter === 'lighter' ? 1 : 0)}
         exposure={plate4Exposure}
         light={flameLevel}
@@ -63,6 +94,25 @@ export function Experience() {
       {/* chapter 3 — exhale */}
       <DepthPlate {...PLATE5} opacity={() => (director.chapter === 'exhale' ? 1 : 0)} exposure={() => 0.9} />
       <Smoke position={mouthPos} count={140} size={1.25} speed={1.3} puff={5} color="#c9d0dc" opacity={() => (director.chapter === 'exhale' ? 1 : 0)} />
+
+      {/* chapter 4 — desk / projects */}
+      <DepthPlate {...PLATE6} opacity={() => (isDesk() ? 1 : 0)} exposure={() => 0.95} />
+      <Monitor {...screenRect(PLATE6)} getScreen={deskScreen} opacity={() => (isDesk() ? 1 : 0)} />
+
+      {/* chapter 5 — AFK room */}
+      <DepthPlate
+        {...PLATE8}
+        lightUv={PLATE8.lampUv}
+        lightColor="#ffcf96"
+        maskPainted={() => (1 - lampTarget.v) * 0.85}
+        opacity={() => (isRoom() ? 1 : 0)}
+        exposure={() => 0.55 + lampLevel() * 0.4}
+        light={() => lampLevel() * 0.8}
+        flash={flashLevel}
+      />
+      <Monitor {...screenRect(PLATE8)} getScreen={roomScreen} opacity={() => (isRoom() ? 1 : 0)} />
+      <Hotspots />
+      <RoomDriver />
 
       <Rain />
       <Veil />

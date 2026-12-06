@@ -5,6 +5,10 @@ import { Experience } from './scene/Experience'
 import { Overlay } from './ui/Overlay'
 import { EnterGate } from './ui/EnterGate'
 import { initScroll } from './scroll'
+import { ui } from './ui/store'
+import { audio } from './ui/audio'
+
+if (import.meta.env.DEV) Object.assign(window.__film || (window.__film = {}), { ui, audio })
 
 export default function App() {
   const [entered, setEntered] = useState(false)

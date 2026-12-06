@@ -1,21 +1,33 @@
-// All copy lives here. Progress windows (from/to) are scroll progress 0..1 — see src/scene/timeline.js.
+// All copy lives here.
+// Windows are chapter-local: { ch, from, to } with from/to in 0..1 of that chapter (see src/scene/timeline.js).
 export const content = {
   name: 'Lai Liang Wei',
   role: 'Software Engineer',
   location: 'Kuala Lumpur, Malaysia',
   resumeUrl: '/resume.pdf',
-  audio: '/audio/soundtrack.mp3', // drop your AI song here; button hides if missing
-
-  // Film-subtitle captions during the umbrella sweep
-  captions: [
-    { from: 0.07, to: 0.12, text: 'It always rains in this city.' },
-    { from: 0.14, to: 0.19, text: 'Everyone walks past. Nobody looks up.' },
-    { from: 0.205, to: 0.25, text: 'So I kept building, quietly.' },
+  contact: [
+    { label: 'Email', value: 'liangwei261@gmail.com', href: 'mailto:liangwei261@gmail.com' },
+    { label: 'LinkedIn', value: 'linkedin.com/in/liang-wei-lai', href: 'https://www.linkedin.com/in/liang-wei-lai-4b2444116/' },
   ],
 
+  // AI songs (from the previous site). Played in the AFK room; Sound toggle works anywhere.
+  songs: [
+    { title: '下一次见面', src: '/audio/song1.mp3', cover: '/audio/song1.webp' },
+    { title: 'Buddy', src: '/audio/song2.mp3', cover: '/audio/song2.webp' },
+    { title: '说了晚安', src: '/audio/song3.mp3', cover: '/audio/song3.webp' },
+  ],
+
+  // ---------- city ----------
+  hero: { ch: 'city', from: -1, to: 0.092 },
+  captions: [
+    { ch: 'city', from: 0.184, to: 0.316, text: 'It always rains in this city.' },
+    { ch: 'city', from: 0.368, to: 0.5, text: 'Everyone walks past. Nobody looks up.' },
+    { ch: 'city', from: 0.539, to: 0.658, text: 'So I kept building, quietly.' },
+  ],
   about: {
-    from: 0.265,
-    to: 0.37,
+    ch: 'city',
+    from: 0.697,
+    to: 0.974,
     heading: 'About',
     lines: [
       'Software engineer from Kuala Lumpur, shipping native mobile apps since 2019.',
@@ -28,11 +40,13 @@ export const content = {
     ],
   },
 
-  // Scene 4 (lighter) reveals the first entry; scene 5 (smoke) the rest.
+  // ---------- lighter + exhale ----------
+  experienceLabel: { from: ['lighter', 0.34], to: ['exhale', 0.8] },
   experience: [
     {
-      from: 0.465,
-      to: 0.59,
+      ch: 'lighter',
+      from: 0.386,
+      to: 0.955,
       period: 'Aug 2023 — Present',
       role: 'Senior Software Engineer',
       company: 'Soft Space Sdn Bhd',
@@ -44,8 +58,9 @@ export const content = {
       ],
     },
     {
-      from: 0.635,
-      to: 0.73,
+      ch: 'exhale',
+      from: 0.0875,
+      to: 0.325,
       period: 'Apr 2019 — Jun 2023',
       role: 'Software Engineer',
       company: 'iMocha Sdn Bhd',
@@ -57,8 +72,9 @@ export const content = {
       ],
     },
     {
-      from: 0.745,
-      to: 0.83,
+      ch: 'exhale',
+      from: 0.3625,
+      to: 0.575,
       period: 'Sep 2017 — Dec 2017',
       role: 'Software Tester (Intern)',
       company: 'Hitachi eBworx — Hokenso',
@@ -69,8 +85,9 @@ export const content = {
       ],
     },
     {
-      from: 0.845,
-      to: 0.915,
+      ch: 'exhale',
+      from: 0.6125,
+      to: 0.7875,
       period: '2025',
       role: 'WorkSight',
       company: 'Great AI Hackathon',
@@ -78,6 +95,76 @@ export const content = {
       points: ['An AI-powered tool that tracks working time, so teams can focus on real work, not timesheets.'],
     },
   ],
+  resumeCta: { ch: 'exhale', from: 0.825, to: 0.975, title: 'The rest is on paper.', button: 'Download résumé' },
 
-  resumeCta: { from: 0.93, to: 2, title: 'The rest is on paper.', button: 'Download résumé' },
+  // ---------- desk: projects ----------
+  // TODO(user): replace links / blurbs with your real demos. url: null = private (shown as "Private · NDA").
+  projectsLabel: { ch: 'desk', from: 0.05, to: 0.97 },
+  projects: [
+    {
+      ch: 'desk',
+      from: 0.08,
+      to: 0.28,
+      name: 'WorkSight',
+      kind: 'Great AI Hackathon 2025',
+      stack: 'AI · Web',
+      blurb: 'Tracks working time automatically, so teams focus on real work instead of timesheets.',
+      url: '#',
+      code: ['const session = await worksight.track(user)', 'session.on("idle", pause)', 'session.on("focus", resume)', 'report.weekly({ team, noTimesheets: true })'],
+    },
+    {
+      ch: 'desk',
+      from: 0.3,
+      to: 0.5,
+      name: 'Wallet Super-App',
+      kind: 'Soft Space · Android / iOS',
+      stack: 'Kotlin · Swift · MVVM',
+      blurb: 'Payments, mini-services and partner SDKs inside one native wallet, shipped on both platforms.',
+      url: null,
+      code: ['class PayViewModel(', '  private val repo: WalletRepo', ') : ViewModel() {', '  val state = repo.balance().stateIn(scope)', '  fun pay(qr: Qr) = launch { repo.pay(qr) }', '}'],
+    },
+    {
+      ch: 'desk',
+      from: 0.52,
+      to: 0.72,
+      name: 'Insurance Agent App',
+      kind: 'iMocha · iOS / Backend',
+      stack: 'Objective-C · CoreData · SQL',
+      blurb: 'The field app agents use to quote, submit and track policies, plus the APIs behind it.',
+      url: null,
+      code: ['- (void)syncPolicies {', '  NSFetchRequest *req = [Policy fetchRequest];', '  [self.api upload:[ctx executeFetchRequest:req]];', '}', 'SELECT agent_id, COUNT(*) FROM policy GROUP BY 1;'],
+    },
+    {
+      ch: 'desk',
+      from: 0.74,
+      to: 0.94,
+      name: 'Comic-Panel Portfolio',
+      kind: 'Personal · Web',
+      stack: 'GSAP · Lenis · HTML/CSS',
+      blurb: 'My previous site: a scroll-driven comic with a music video and a phone that plays my AI songs.',
+      url: 'https://dummyjj.github.io',
+      code: ['gsap.timeline({ scrollTrigger: panel })', '  .to(".title", { autoAlpha: 0 })', '  .fromTo(camera, { zoom: 1 }, { zoom: 6 })', 'player.load(songs[0])'],
+    },
+  ],
+
+  // ---------- room: AFK space ----------
+  room: {
+    hint: 'Stay a while. Click around.',
+    // lines he mumbles when clicked
+    lines: [
+      'Just one more bug. Then I sleep.',
+      'The rain sounds better than any playlist. Almost.',
+      'Ship it. We will fix it on Monday.',
+      'Some nights the code compiles on the first try. Not tonight.',
+      'Stay as long as you like.',
+    ],
+    hotspots: {
+      monitor: 'Projects',
+      lamp: 'Lamp',
+      window: 'Window',
+      man: 'Him',
+      music: 'Music',
+      contact: 'Contact',
+    },
+  },
 }
