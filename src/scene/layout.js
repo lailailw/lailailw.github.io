@@ -58,6 +58,7 @@ export const PLATE3 = {
   // square part starts at the plate's left edge; face sits 0.55 * size into it
   position: [P3_FACE[0] - 0.55 * 22 + (22 * WIDE) / 2, P3_FACE[1], FOCUS[2]],
   focus: FOCUS,
+  face: P3_FACE, // world x/y of his face (narrow screens re-centre on it)
 }
 
 // ---------- chapters 2-6 + contact: "Noir Rain and Smoke" panels (830x307, ~2.7:1) ----------

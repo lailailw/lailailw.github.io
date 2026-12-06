@@ -37,6 +37,20 @@ export function CameraRig() {
     const [ux, uy, uz] = UMBRELLA.position
     const [ex, ey, ez] = CITY_END
     const [fx, fy, fz] = PLATE3.focus
+    // Face shot: on wide screens the face sits left and About takes the dark right half. A narrow
+    // (phone) frame is too thin for that, so slide the final shot until the face is in view:
+    // horizontally at most half-way to the frame edge, and on portrait screens up into the top part
+    // (About is a bottom sheet there), never past the plate's edge.
+    const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)
+    const dist = ez - fz
+    const hw = dist * tan * aspect
+    const hh = dist * tan
+    const [faceX, faceY] = PLATE3.face
+    const faceDx = faceX - fx // < 0: left of the aim
+    const sx = faceDx + Math.min(-faceDx, hw * 0.5)
+    const portrait = 1 - smoothstep(aspect, 0.7, 1.0) // 0 on landscape, 1 on phones held upright
+    const plateBottom = PLATE3.position[1] - PLATE3.size / 2
+    const sy = portrait * Math.max(faceY - fy - hh * 0.3, plateBottom + hh - fy)
     const pos = new THREE.CatmullRomCurve3(
       [
         V(0, 1.0, cover), // panel 1 wide
@@ -44,13 +58,13 @@ export function CameraRig() {
         V(ux, uy + 0.3, 1.0), // dissolve into the overhead shot
         V(ux + 0.5, uy + 0.5, uz + 3.9), // hover over the wet canopy
         V(ex, uy + 0.2, uz + 0.2), // dive through the fabric, beside the shaft
-        V(ex, ey, ez), // under the brim
+        V(ex + sx, ey + sy, ez), // under the brim
       ],
       false,
       'centripetal',
     )
     const tgt = new THREE.CatmullRomCurve3(
-      [V(0, 1.0, 0), V(ux, uy, 0), V(ux, uy, uz), V(ux, uy + 0.3, uz + 0.8), V(fx, fy, fz), V(fx, fy, fz)],
+      [V(0, 1.0, 0), V(ux, uy, 0), V(ux, uy, uz), V(ux, uy + 0.3, uz + 0.8), V(fx + sx, fy + sy, fz), V(fx + sx, fy + sy, fz)],
       false,
       'centripetal',
     )
