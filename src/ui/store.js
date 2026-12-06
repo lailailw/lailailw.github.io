@@ -4,6 +4,7 @@ export const ui = {
   panel: null, // 'projects' | 'contact' | null
   lamp: true,
   flashAt: -100, // seconds (clock time) of the last lightning strike
+  flashPower: 1, // 1 = full strike with a bolt, < 0.5 = distant flicker
   line: null, // { text, at }
   interactive: false,
   afk: false,

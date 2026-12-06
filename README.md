@@ -65,4 +65,7 @@ npm run dev      # http://localhost:5173
   `code` lines are what the monitor types.
 - **Monitors / hotspots:** screen quads (4 perspective corners, TL TR BR BL) and hotspot anchors are uv points in `layout.js` (`PLATE6`, `PLATE8`, lamp mask `lampMask`);
   the screen's flat depth is stamped into the depth map by `scripts/fake_depth.py`.
+- **Room storm:** rain on the glass, the storm's flash and the lightning bolt only draw inside `public/plates/shot08_window.png`
+  (white = glass). Rebuild it after swapping the room render: `python3 scripts/window_mask.py public/plates/shot08.jpg public/plates/shot08_window.png [preview.png]`
+  and re-check `BOLT_X` in `src/scene/Room.jsx` (open stretches of sky). Full strikes every 9–21 s, distant flicker in between.
 - **Resume:** `public/resume.pdf`. Experience copy in `content.js` is condensed from it.

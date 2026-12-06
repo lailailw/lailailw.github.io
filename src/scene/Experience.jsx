@@ -9,7 +9,7 @@ import { Flame } from './Flame'
 import { Smoke } from './Smoke'
 import { Veil } from './Veil'
 import { Monitor } from './Monitor'
-import { RoomDriver, Hotspots, flashLevel } from './Room'
+import { RoomDriver, Hotspots, flashLevel, boltLevel } from './Room'
 import { director } from '../scroll'
 import { ui } from '../ui/store'
 import { content } from '../content'
@@ -121,6 +121,8 @@ export function Experience() {
         exposure={() => 0.55 + lampLevel() * 0.4}
         light={() => lampLevel() * 0.8}
         flash={flashLevel}
+        bolt={boltLevel}
+        windowMask="/plates/shot08_window.png"
       />
       <Monitor {...screenQuad(PLATE8)} getScreen={roomScreen} opacity={() => (isRoom() ? 1 : 0)} />
       <Hotspots />
