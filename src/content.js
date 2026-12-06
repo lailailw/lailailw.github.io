@@ -147,7 +147,7 @@ export const content = {
       name: 'Comic-Panel Portfolio',
       kind: 'Personal · Web',
       stack: 'GSAP · Lenis · HTML/CSS',
-      blurb: 'My previous site: a scroll-driven comic with a music video and a phone that plays my AI songs.',
+      blurb: 'My first playground: a scroll-driven comic with a music video and a phone that plays my AI songs.',
       url: 'https://dummyjj.github.io',
       code: ['gsap.timeline({ scrollTrigger: panel })', '  .to(".title", { autoAlpha: 0 })', '  .fromTo(camera, { zoom: 1 }, { zoom: 6 })', 'player.load(songs[0])'],
     },
