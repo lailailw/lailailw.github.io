@@ -35,7 +35,7 @@ npm run dev      # http://localhost:5173
 | Chapter cuts / ignition timing | `src/scene/timeline.js` |
 | Camera path per chapter | `src/scene/CameraRig.jsx` |
 | 2.5D plate shader | `src/scene/DepthPlate.jsx` |
-| Rain / umbrella | `src/scene/Rain.jsx`, `Umbrella.jsx` |
+| Rain / umbrella (impacts, run-off) | `src/scene/Rain.jsx`, `Umbrella.jsx`, `UmbrellaWater.jsx` |
 | Lighter flame + sparks / smoke | `src/scene/Flame.jsx`, `Smoke.jsx` |
 | Live monitor screens | `src/scene/Monitor.jsx` |
 | AFK room (hotspots, lightning, auto music) | `src/scene/Room.jsx`, `src/ui/store.js` |

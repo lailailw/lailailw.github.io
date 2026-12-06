@@ -1,12 +1,12 @@
 import * as THREE from 'three'
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
+import { UmbrellaWater } from './UmbrellaWater'
 
 const R = 2.4 // canopy radius
 const H = 0.9 // apex height above rim
 const RIBS = 8
 const SEG = (Math.PI * 2) / RIBS
-const DRIPS = 48
 const DROPLETS = 700
 
 // Sag between ribs, stronger toward the rim. a = angle atan2(z,x), k = 0 apex..1 rim
@@ -36,12 +36,15 @@ function makeCanopy() {
   return g
 }
 
-/** Procedural black umbrella: wet clearcoat canopy, ribs, droplets, drips off the rim. */
+// keep the front of the rim (-z, right in front of the about-shot camera) clear of run-off,
+// otherwise a drop falls straight across the lens
+const nearFront = (a) => Math.abs(Math.atan2(Math.sin(a + Math.PI / 2), Math.cos(a + Math.PI / 2))) < 0.7
+
+/** Procedural black umbrella: wet clearcoat canopy, ribs, beaded droplets; live impacts and run-off in UmbrellaWater. */
 export function Umbrella({ visible = () => true, ...props }) {
   const group = useRef()
   const canopy = useMemo(makeCanopy, [])
   const droplets = useRef()
-  const drips = useRef()
 
   const ribs = useMemo(
     () =>
@@ -53,20 +56,6 @@ export function Umbrella({ visible = () => true, ...props }) {
         const dir = tip.clone().sub(apex)
         const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize())
         return { mid, q, len: dir.length(), tip }
-      }),
-    [],
-  )
-
-  const dripData = useMemo(
-    () =>
-      Array.from({ length: DRIPS }, (_, i) => {
-        // most drips fall from rib tips, the rest from random rim points
-        let a = i < RIBS * 3 ? (i % RIBS) * SEG : Math.random() * Math.PI * 2
-        // keep the front of the rim (-z, right in front of the about-shot camera) clear,
-        // otherwise a drip falls straight across the lens
-        const front = Math.abs(Math.atan2(Math.sin(a + Math.PI / 2), Math.cos(a + Math.PI / 2)))
-        if (front < 0.7) a += Math.sign(Math.sin(a + Math.PI / 2) || 1) * 0.9
-        return { base: canopyPoint(a, 1), phase: Math.random(), speed: 0.5 + Math.random() * 0.6 }
       }),
     [],
   )
@@ -89,25 +78,8 @@ export function Umbrella({ visible = () => true, ...props }) {
     droplets.current.instanceMatrix.needsUpdate = true
   }, [])
 
-  const tmp = useMemo(() => ({ m: new THREE.Matrix4(), p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3() }), [])
-  useFrame((state) => {
+  useFrame(() => {
     group.current.visible = visible()
-    if (!group.current.visible) return
-    const t = state.clock.elapsedTime
-    dripData.forEach((d, i) => {
-      const f = (t * d.speed + d.phase) % 1
-      // hang & swell at the rim, then fall
-      const hang = 0.35
-      const fall = f < hang ? 0 : (f - hang) / (1 - hang)
-      tmp.p.copy(d.base)
-      tmp.p.y -= 0.03 + fall * fall * 3.2
-      const stretch = f < hang ? 0.02 + (f / hang) * 0.03 : 0.12
-      const r = f < hang ? 0.006 + (f / hang) * 0.006 : 0.006
-      tmp.s.set(r, stretch, r)
-      tmp.m.compose(tmp.p, tmp.q, tmp.s)
-      drips.current.setMatrixAt(i, tmp.m)
-    })
-    drips.current.instanceMatrix.needsUpdate = true
   })
 
   return (
@@ -150,10 +122,7 @@ export function Umbrella({ visible = () => true, ...props }) {
         <sphereGeometry args={[1, 10, 8]} />
         <meshPhysicalMaterial color="#3a4458" roughness={0.02} clearcoat={1} envMapIntensity={3} />
       </instancedMesh>
-      <instancedMesh ref={drips} args={[null, null, DRIPS]} frustumCulled={false}>
-        <sphereGeometry args={[1, 8, 8]} />
-        <meshBasicMaterial color="#b9c6dc" transparent opacity={0.55} toneMapped={false} />
-      </instancedMesh>
+      <UmbrellaWater canopyPoint={canopyPoint} ribs={RIBS} seg={SEG} valleysAvoid={nearFront} />
     </group>
   )
 }
