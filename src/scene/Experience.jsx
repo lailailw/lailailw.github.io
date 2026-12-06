@@ -31,7 +31,7 @@ const plate4Exposure = () => 0.32 + flameLevel() * 0.45
 
 // flame sits on the nozzle; lift it off the depth-displaced plate surface
 const flamePos = uvToWorld(PLATE4, PLATE4.flameBaseUv, 0.95 * PLATE4.depthScale + 0.1)
-const mouthPos = uvToWorld(PLATE5, PLATE5.mouthUv, 0.8 * PLATE5.depthScale + 0.2)
+const mouthPos = uvToWorld(PLATE5, PLATE5.mouthUv, 0.76 * PLATE5.depthScale) // depth map value at the lips
 
 // desk: monitor types the project in view
 const isDesk = () => director.chapter === 'desk'
@@ -101,7 +101,7 @@ export function Experience() {
 
       {/* chapter 3 — exhale */}
       <DepthPlate {...PLATE5} opacity={() => (director.chapter === 'exhale' ? 1 : 0)} exposure={() => 0.9} />
-      <Smoke position={mouthPos} count={140} size={1.25} speed={1.3} puff={5} color="#c9d0dc" opacity={() => (director.chapter === 'exhale' ? 1 : 0)} />
+      <Smoke position={mouthPos} opacity={() => (director.chapter === 'exhale' ? 1 : 0)} />
 
       {/* chapter 4 — desk / projects */}
       <DepthPlate {...PLATE6} opacity={() => (isDesk() ? 1 : 0)} exposure={() => 0.95} />

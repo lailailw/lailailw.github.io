@@ -3,34 +3,70 @@ import { useMemo } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { noiseGLSL } from './noise.glsl'
 
+/*
+ * Exhaled smoke, roughly how the real thing behaves:
+ *  1. jet:      leaves the lips as a soft jet that loses speed fast (drag: x = v·tau·(1 - e^(-t/tau)))
+ *  2. billow:   once slow, it diffuses: puffs grow ~ sqrt(age) and thin out as they grow
+ *  3. drift:    warm smoke rises gently and is pushed by a light breeze, curling as it goes
+ * Each breath is a short strong exhale with a soft tail, plus a faint trickle between breaths,
+ * so the mouth never "switches off". Sprites start spread across the lips (not one point) and
+ * low-alpha, which keeps the source from stacking into a bright blob.
+ */
 const vert = /* glsl */ `
   attribute float aSeed;
   uniform float uTime;
   uniform float uLife;
   uniform vec3 uDir;
+  uniform vec3 uWind;
   uniform float uSpeed;
-  uniform float uPuff;       // seconds between exhales (0 = continuous)
+  uniform float uTau;
+  uniform float uBuoy;
+  uniform float uSpread;
+  uniform float uTurb;
+  uniform float uPuff;       // seconds per breath (0 = continuous)
   uniform float uSize;
+  uniform float uDensity;
   varying vec2 vUv;
   varying float vAlpha;
   varying float vSeed;
+  varying float vAge;
   void main() {
     float life = fract(uTime / uLife + aSeed);
-    float birth = uTime - life * uLife;
-    // emit only during the exhale part of each breath cycle
-    float cycle = uPuff > 0.0 ? fract(birth / uPuff) : 0.5;
-    float emit = uPuff > 0.0 ? smoothstep(0.0, 0.05, cycle) * (1.0 - smoothstep(0.3, 0.42, cycle)) : 1.0;
+    float t = life * uLife;                    // age in seconds
+    float birth = uTime - t;
     float s = aSeed * 43.0;
-    vec3 drift = vec3(sin(life * 3.0 + s) * 0.6, 0.0, cos(life * 2.0 + s) * 0.3) * life;
-    vec3 center = uDir * uSpeed * (1.0 - pow(1.0 - life, 2.0)) * uLife * 0.5 + drift;
-    float size = uSize * (0.25 + life * 2.2);
-    float rot = s + life * (fract(s) - 0.5) * 2.0;
+
+    // breath: strong exhale with a soft tail, faint trickle in between
+    float c = uPuff > 0.0 ? fract(birth / uPuff) : 0.1;
+    float exhale = smoothstep(0.0, 0.05, c) * (1.0 - smoothstep(0.16, 0.42, c));
+    float emit = uPuff > 0.0 ? max(exhale, 0.1) : 1.0;
+
+    // direction: cone around uDir
+    float ang = (fract(s * 1.7) - 0.5) * uSpread;
+    vec3 d = vec3(uDir.x * cos(ang) - uDir.y * sin(ang), uDir.x * sin(ang) + uDir.y * cos(ang), uDir.z);
+    float force = mix(0.35, 1.0, exhale);       // trickle leaves slowly
+    float jet = uSpeed * force * uTau * (1.0 - exp(-t / uTau));
+    vec3 origin = vec3((fract(s * 3.1) - 0.5) * 0.35, (fract(s * 5.3) - 0.5) * 0.12, 0.0); // across the lips
+    vec3 rise = vec3(0.0, uBuoy * t * t * 0.5 / (1.0 + t * 0.35), 0.0);
+    vec3 curl = vec3(
+      sin(t * 0.9 + s) * 0.5 + sin(t * 0.37 + s * 2.0) * 0.8,
+      sin(t * 0.7 + s * 3.0) * 0.4,
+      cos(t * 0.5 + s) * 0.5
+    ) * (t / uLife) * uTurb;
+    vec3 center = origin + d * jet + rise + uWind * t + curl;
+
+    float grow = 0.35 + 2.6 * sqrt(life);
+    float size = uSize * grow;
+    float rot = s + t * (fract(s) - 0.5) * 0.25;  // slow tumble
     vec2 q = mat2(cos(rot), -sin(rot), sin(rot), cos(rot)) * position.xy * size;
     vec4 mv = modelViewMatrix * vec4(center, 1.0);
     mv.xy += q;
+
+    float thin = 0.35 / grow;                   // same smoke spread over a bigger puff
     vUv = uv;
     vSeed = aSeed;
-    vAlpha = emit * smoothstep(0.0, 0.08, life) * pow(1.0 - life, 1.6);
+    vAge = life;
+    vAlpha = uDensity * emit * force * smoothstep(0.0, 0.05, life) * (1.0 - smoothstep(0.5, 1.0, life)) * (0.3 + 0.7 * thin);
     gl_Position = projectionMatrix * mv;
   }
 `
@@ -41,26 +77,35 @@ const frag = /* glsl */ `
   varying vec2 vUv;
   varying float vAlpha;
   varying float vSeed;
+  varying float vAge;
   ${noiseGLSL}
   void main() {
     vec2 p = vUv - 0.5;
     float r = length(p) * 2.0;
-    float n = fbm(vUv * 2.5 + vSeed * 13.0 + vec2(0.0, -uTime * 0.08));
-    float wisps = smoothstep(0.35, 0.85, n);
-    float a = (1.0 - smoothstep(0.2, 1.0, r)) * wisps * vAlpha * uOpacity;
+    // wisps sharpen early (fresh jet) and go soft and broad as the puff ages
+    vec2 flow = vec2(vSeed * 13.0, vSeed * 7.0 - uTime * 0.05);
+    float n = fbm(vUv * mix(3.2, 1.8, vAge) + flow);
+    float wisps = smoothstep(mix(0.42, 0.25, vAge), 0.9, n);
+    float a = (1.0 - smoothstep(0.1, 1.0, r)) * wisps * vAlpha * uOpacity;
     gl_FragColor = vec4(uColor, a);
   }
 `
 
-/** Billboarded noise-sprite smoke rising from the group origin. */
+/** Billboarded noise-sprite smoke from the group origin (see notes above). */
 export function Smoke({
-  count = 90,
-  life = 7,
-  dir = [-0.3, 1, 0.1],
-  speed = 1.1,
-  puff = 5.5,
-  size = 0.9,
-  color = '#b8bfcc',
+  count = 160,
+  life = 10,
+  dir = [-0.75, 0.65, 0.15],
+  wind = [-0.22, 0.04, 0],
+  speed = 3,
+  tau = 0.9,
+  buoy = 0.32,
+  spread = 0.7,
+  turb = 1.2,
+  puff = 6,
+  size = 1.2,
+  density = 0.6,
+  color = '#a7afbd',
   opacity = () => 1,
   ...props
 }) {
@@ -81,9 +126,15 @@ export function Smoke({
         uTime: { value: 0 },
         uLife: { value: life },
         uDir: { value: new THREE.Vector3(...dir).normalize() },
+        uWind: { value: new THREE.Vector3(...wind) },
         uSpeed: { value: speed },
+        uTau: { value: tau },
+        uBuoy: { value: buoy },
+        uSpread: { value: spread },
+        uTurb: { value: turb },
         uPuff: { value: puff },
         uSize: { value: size },
+        uDensity: { value: density },
         uOpacity: { value: 1 },
         uColor: { value: new THREE.Color(color) },
       },
