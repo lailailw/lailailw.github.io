@@ -4,7 +4,7 @@ Scroll-driven short film built with React Three Fiber.
 
 | Chapter | Shot | Scroll | Content |
 |---|---|---|---|
-| City | Cyber-Noir 01 → 02 overhead (live 3D umbrella over the painted one, camera dives through it) → 03 | 0 – 0.25 | Hero, captions, About |
+| City | 01 ("Rainy Neo-Noir Umbrella Crossing") → Cyber-Noir 02 overhead (live 3D umbrella over the painted one, camera dives through it) → 03 | 0 – 0.25 | Hero, captions, About |
 | Lighter | 04 | 0.25 – 0.38 | Flame ignites → Experience 01 |
 | Exhale | 05 | 0.38 – 0.62 | Live smoke, camera pulls back to the full frame → Experience 02–04 → résumé download |
 | Desk | 06 | 0.62 – 0.76 | Live monitor types each project → Selected work 01–02 |
@@ -43,7 +43,8 @@ npm run dev      # http://localhost:5173
 | Post FX (bloom, grain, vignette) | `src/scene/Experience.jsx` |
 
 ## Swapping in real assets
-- **Plates:** shots 01–03 are crops of the storyboards (`scripts/crop_storyboard.py`, shot03 = Cyber-Noir cell 3).
+- **Plates:** shot 01 is the 1672×941 "Rainy Neo-Noir Umbrella Crossing" render; shots 02–03 are crops of the Cyber-Noir
+  storyboard (`scripts/crop_storyboard.py`, cells 2 and 3).
   Shots 04–09 are cropped at native size from "Noir Rain and Smoke_ Six Cinematic Moments.png" with
   `python3 scripts/crop_grid.py <grid.png> public/plates shot04 shot05 shot06 shot07 shot08 shot09` (830×307 each).
   Any aspect works; set `aspect` on the plate in `layout.js` and re-measure its uv points.

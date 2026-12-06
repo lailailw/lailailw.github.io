@@ -40,7 +40,7 @@ export function CameraRig() {
     const pos = new THREE.CatmullRomCurve3(
       [
         V(0, 1.0, cover), // panel 1 wide
-        V(ux * 0.7, 0.6, cover * 0.45), // push toward him
+        V(ux * 0.7, lerp(1.0, uy, 0.6), cover * 0.45), // push toward him (umbrella sits high in the frame)
         V(ux, uy + 0.3, 1.0), // dissolve into the overhead shot
         V(ux + 0.5, uy + 0.5, uz + 3.9), // hover over the wet canopy
         V(ex, uy + 0.2, uz + 0.2), // dive through the fabric, beside the shaft

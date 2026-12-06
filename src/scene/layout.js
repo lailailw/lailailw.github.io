@@ -1,6 +1,6 @@
 // World layout. A plate is (size * imageAspect) wide and size tall; image coord (u,v) maps to
 // x = cx + (u - 0.5) * size * imageAspect, y = cy + (0.5 - v) * size.
-// Shots 01-03: measured on the square storyboard crops. Shots 04-09: measured on the
+// Shot 01: measured on the 1672x941 render. Shots 02-03: measured on the square storyboard crops. Shots 04-09: measured on the
 // 830x307 "Noir Rain and Smoke" panels. Re-measure uv points if a plate is re-rendered.
 // Each chapter lives at its own x offset so scenes never overlap; the smoke veil hides the cut.
 
@@ -13,18 +13,19 @@ export const uvToWorld = (plate, [u, v], lift = 0) => [
 // ---------- chapter 1: city → overhead umbrella → under the brim → about ----------
 // Cyber-Noir panels 1-3. Plates sit one behind another along -z; the camera flies through them.
 export const PLATE1 = {
-  src: '/plates/shot01.jpg', // panel 1: wide street, him centre under the umbrella
+  src: '/plates/shot01.jpg', // "Rainy Neo-Noir Umbrella Crossing" (1672x941): him walking toward camera, crowd around
   depth: '/plates/shot01_depth.png',
   size: 16,
+  aspect: 1672 / 941,
   depthScale: 2,
   position: [0, 0, 0],
-  umbrellaUv: [0.515, 0.475], // painted canopy centre (push-in target)
+  umbrellaUv: [0.485, 0.18], // painted canopy centre (push-in target)
 }
 
 // panel 2: overhead shot. Positioned so its painted umbrella lines up with panel 1's on screen.
 const P2_SIZE = 12
 const P2_UMBRELLA_UV = [0.5, 0.3]
-const P1_UMB = [(PLATE1.umbrellaUv[0] - 0.5) * PLATE1.size, (0.5 - PLATE1.umbrellaUv[1]) * PLATE1.size]
+const P1_UMB = [(PLATE1.umbrellaUv[0] - 0.5) * PLATE1.size * PLATE1.aspect, (0.5 - PLATE1.umbrellaUv[1]) * PLATE1.size]
 export const PLATE2 = {
   src: '/plates/shot02.jpg',
   depth: '/plates/shot02_depth.png',

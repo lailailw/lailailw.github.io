@@ -23,12 +23,17 @@ def save(name, d, blur=12, stamps=()):
         a[int(v0 * N):int(v1 * N), int(u0 * N):int(u1 * N)] = int(val * 255)
     Image.fromarray(a).save(out / name)
 
-# shot01 (Cyber-Noir panel 1): wide street. ground rises toward viewer, man mid-depth, crowd at edges near
-d = np.where(y > 0.55, 0.15 + (y - 0.55) / 0.45 * 0.6, 0.08)
-d[ellipse(0.51, 0.66, 0.07, 0.21)] = 0.5        # man
-d[ellipse(0.515, 0.475, 0.1, 0.04)] = 0.5       # umbrella
-edge = ((x < 0.24) | (x > 0.82)) & (y > 0.46)
-d[edge] = 0.85
+# shot01 ("Rainy Neo-Noir Umbrella Crossing", 16:9 — coordinates are uv): him mid-depth walking toward
+# camera, crowd behind, blurred passers-by at both edges nearest, wet ground rising toward the viewer
+d = np.where(y > 0.62, 0.15 + (y - 0.62) / 0.38 * 0.55, 0.06)
+d[(y > 0.45) & (y < 0.75)] = np.maximum(d[(y > 0.45) & (y < 0.75)], 0.25)   # crowd behind him
+d[ellipse(0.5, 0.55, 0.075, 0.34)] = 0.5        # man
+d[ellipse(0.485, 0.18, 0.11, 0.07)] = 0.5       # umbrella
+d[ellipse(0.33, 0.45, 0.06, 0.08)] = 0.4        # umbrella left
+d[ellipse(0.82, 0.42, 0.08, 0.06)] = 0.42       # umbrella right
+d[ellipse(0.81, 0.62, 0.05, 0.25)] = 0.45       # passer-by right
+d[(x < 0.16) & (y > 0.12)] = 0.85               # blurred passer-by left edge
+d[(x > 0.88) & (y > 0.12)] = 0.85               # blurred passer-by right edge
 save("shot01_depth.png", d)
 
 # shot02 (Cyber-Noir panel 2): overhead. wet ground far, man rising toward camera, canopy nearest
