@@ -60,6 +60,17 @@ export function Umbrella({ visible = () => true, ...props }) {
     [],
   )
 
+  // The plates are transparent, so they render after opaque meshes; plate 2's depth relief would then
+  // punch holes through the canopy's far rim (it tilts back into the plate). Put the umbrella in the
+  // transparent pass after the plates (renderOrder -1) so it always draws on top of them.
+  useLayoutEffect(() => {
+    group.current.traverse((o) => {
+      if (!o.isMesh || o.renderOrder >= 2) return // UmbrellaWater sets its own
+      o.renderOrder = 1
+      o.material.transparent = true
+    })
+  }, [])
+
   useLayoutEffect(() => {
     const m = new THREE.Matrix4()
     const q = new THREE.Quaternion()
