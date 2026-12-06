@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { noiseGLSL } from './noise.glsl'
 
@@ -8,6 +8,7 @@ import { noiseGLSL } from './noise.glsl'
  *  1. jet:      leaves the lips as a soft jet that loses speed fast (drag: x = v·tau·(1 - e^(-t/tau)))
  *  2. billow:   once slow, it diffuses: puffs grow ~ sqrt(age) and thin out as they grow
  *  3. drift:    warm smoke rises gently and is pushed by a light breeze, curling as it goes
+ * The cursor parts the smoke and drags a wake; the push fades once the cursor rests.
  * Each breath is a short strong exhale with a soft tail, plus a faint trickle between breaths,
  * so the mouth never "switches off". Sprites start spread across the lips (not one point) and
  * low-alpha, which keeps the source from stacking into a bright blob.
@@ -26,6 +27,11 @@ const vert = /* glsl */ `
   uniform float uPuff;       // seconds per breath (0 = continuous)
   uniform float uSize;
   uniform float uDensity;
+  uniform vec2 uPtr;         // cursor on the smoke plane (group-local)
+  uniform vec2 uPtrVel;      // smoothed cursor velocity (units/s)
+  uniform float uPtrR;       // reach of the cursor
+  uniform float uPush;
+  uniform float uPtrOn;      // 0..1, fades out when the cursor rests
   varying vec2 vUv;
   varying float vAlpha;
   varying float vSeed;
@@ -54,6 +60,14 @@ const vert = /* glsl */ `
       cos(t * 0.5 + s) * 0.5
     ) * (t / uLife) * uTurb;
     vec3 center = origin + d * jet + rise + uWind * t + curl;
+
+    // cursor: parts the smoke around it and drags a wake behind it. Older smoke is
+    // lighter and slower, so it gets pushed further than the fresh jet.
+    vec2 dp = center.xy - uPtr;
+    float f = exp(-dot(dp, dp) / (uPtrR * uPtrR)) * uPtrOn;
+    float give = 0.25 + life * 1.1;
+    vec2 away = dp / (length(dp) + 0.15);
+    center.xy += (away * uPush + uPtrVel * 0.35 + vec2(-dp.y, dp.x) * 0.25) * f * give;
 
     float grow = 0.2 + 2.8 * sqrt(life);        // thin stream at the lips, broad later
     float size = uSize * grow;
@@ -113,6 +127,8 @@ export function Smoke({
   puff = 6,
   size = 1.5,
   density = 0.55,
+  reach = 1.8, // cursor influence radius (world units)
+  push = 1.1,
   color = '#a7afbd',
   opacity = () => 1,
   ...props
@@ -143,6 +159,11 @@ export function Smoke({
         uPuff: { value: puff },
         uSize: { value: size },
         uDensity: { value: density },
+        uPtr: { value: new THREE.Vector2(999, 999) },
+        uPtrOn: { value: 0 },
+        uPtrVel: { value: new THREE.Vector2() },
+        uPtrR: { value: reach },
+        uPush: { value: push },
         uOpacity: { value: 1 },
         uColor: { value: new THREE.Color(color) },
       },
@@ -153,13 +174,62 @@ export function Smoke({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [count])
 
-  useFrame((state) => {
-    material.uniforms.uTime.value = state.clock.elapsedTime
-    material.uniforms.uOpacity.value = opacity()
+  const group = useRef()
+  const ptr = useMemo(
+    () => ({
+      ray: new THREE.Raycaster(),
+      plane: new THREE.Plane(new THREE.Vector3(0, 0, 1), 0),
+      hit: new THREE.Vector3(),
+      world: new THREE.Vector3(),
+      prev: null,
+      vel: new THREE.Vector2(),
+      lastMove: 0,
+      last: new THREE.Vector2(),
+    }),
+    [],
+  )
+
+  useFrame((state, dt) => {
+    const u = material.uniforms
+    if (import.meta.env.DEV) window.__smoke = u
+    u.uTime.value = state.clock.elapsedTime
+    const o = opacity()
+    u.uOpacity.value = o
+    if (o <= 0.001 || !group.current) return
+
+    // cursor → point on the plane through the smoke origin, in group-local space
+    group.current.getWorldPosition(ptr.world)
+    ptr.plane.constant = -ptr.world.z
+    ptr.ray.setFromCamera(state.pointer, state.camera)
+    if (!ptr.ray.ray.intersectPlane(ptr.plane, ptr.hit)) return
+    group.current.worldToLocal(ptr.hit)
+
+    const moved = !ptr.last.equals(state.pointer)
+    ptr.last.copy(state.pointer)
+    if (moved) ptr.lastMove = state.clock.elapsedTime
+    const k = 1 - Math.exp(-dt * 6)
+    if (ptr.prev) {
+      // velocity eases toward the cursor's, then dies away once it stops
+      const vx = (ptr.hit.x - ptr.prev.x) / Math.max(dt, 1e-3)
+      const vy = (ptr.hit.y - ptr.prev.y) / Math.max(dt, 1e-3)
+      ptr.vel.x += (THREE.MathUtils.clamp(vx, -12, 12) - ptr.vel.x) * k
+      ptr.vel.y += (THREE.MathUtils.clamp(vy, -12, 12) - ptr.vel.y) * k
+    } else ptr.prev = new THREE.Vector2()
+    ptr.prev.set(ptr.hit.x, ptr.hit.y)
+    u.uPtrVel.value.copy(ptr.vel)
+    // ease the push point toward the cursor so the smoke flows aside instead of jumping;
+    // after the cursor rests for a while its influence fades and the smoke closes back in
+    if (u.uPtrOn.value < 0.01) u.uPtr.value.set(ptr.hit.x, ptr.hit.y) // no sweep when (re)starting
+    else {
+      u.uPtr.value.x += (ptr.hit.x - u.uPtr.value.x) * k
+      u.uPtr.value.y += (ptr.hit.y - u.uPtr.value.y) * k
+    }
+    const active = state.clock.elapsedTime - ptr.lastMove < 2.5 ? 1 : 0
+    u.uPtrOn.value += (active - u.uPtrOn.value) * (active ? k : 1 - Math.exp(-dt * 0.8))
   })
 
   return (
-    <group {...props}>
+    <group ref={group} {...props}>
       <mesh geometry={geometry} material={material} frustumCulled={false} renderOrder={3} />
     </group>
   )
