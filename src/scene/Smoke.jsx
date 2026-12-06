@@ -55,14 +55,14 @@ const vert = /* glsl */ `
     ) * (t / uLife) * uTurb;
     vec3 center = origin + d * jet + rise + uWind * t + curl;
 
-    float grow = 0.35 + 2.6 * sqrt(life);
+    float grow = 0.2 + 2.8 * sqrt(life);        // thin stream at the lips, broad later
     float size = uSize * grow;
     float rot = s + t * (fract(s) - 0.5) * 0.25;  // slow tumble
     vec2 q = mat2(cos(rot), -sin(rot), sin(rot), cos(rot)) * position.xy * size;
     vec4 mv = modelViewMatrix * vec4(center, 1.0);
     mv.xy += q;
 
-    float thin = 0.35 / grow;                   // same smoke spread over a bigger puff
+    float thin = 0.2 / grow;                    // same smoke spread over a bigger puff
     vUv = uv;
     vSeed = aSeed;
     vAge = life;
@@ -82,18 +82,26 @@ const frag = /* glsl */ `
   void main() {
     vec2 p = vUv - 0.5;
     float r = length(p) * 2.0;
-    // wisps sharpen early (fresh jet) and go soft and broad as the puff ages
-    vec2 flow = vec2(vSeed * 13.0, vSeed * 7.0 - uTime * 0.05);
-    float n = fbm(vUv * mix(3.2, 1.8, vAge) + flow);
-    float wisps = smoothstep(mix(0.42, 0.25, vAge), 0.9, n);
-    float a = (1.0 - smoothstep(0.1, 1.0, r)) * wisps * vAlpha * uOpacity;
+    // domain-warped noise → curling structure; ridges of it → thin filaments (fresh smoke),
+    // which relax into broad soft haze as the puff ages
+    vec2 q = vUv * mix(2.6, 1.6, vAge) + vec2(vSeed * 17.0, vSeed * 9.0);
+    float tt = uTime * 0.04;
+    vec2 warp = vec2(fbm(q * 0.9 + tt), fbm(q * 0.9 + 5.2 - tt)) - 0.5;
+    float n = fbm(q + warp * mix(2.2, 1.2, vAge));
+    float ridge = 1.0 - abs(n * 2.0 - 1.0);
+    float filaments = pow(smoothstep(0.62, 1.0, ridge), mix(3.0, 1.6, vAge));
+    float haze = smoothstep(0.45, 0.85, n) * 0.12;
+    float body = filaments + haze * vAge;
+    // ragged outline instead of a round sprite edge
+    float edgeR = r + (fbm(q * 1.3 - tt) - 0.5) * 0.9;
+    float a = (1.0 - smoothstep(0.2, 0.95, edgeR)) * body * vAlpha * uOpacity;
     gl_FragColor = vec4(uColor, a);
   }
 `
 
 /** Billboarded noise-sprite smoke from the group origin (see notes above). */
 export function Smoke({
-  count = 160,
+  count = 150,
   life = 10,
   dir = [-0.75, 0.65, 0.15],
   wind = [-0.22, 0.04, 0],
@@ -103,8 +111,8 @@ export function Smoke({
   spread = 0.7,
   turb = 1.2,
   puff = 6,
-  size = 1.2,
-  density = 0.6,
+  size = 1.5,
+  density = 0.55,
   color = '#a7afbd',
   opacity = () => 1,
   ...props

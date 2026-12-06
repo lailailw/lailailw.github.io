@@ -51,6 +51,8 @@ npm run dev      # http://localhost:5173
   exhale and contact may pull back past the plate height (soft letterbox via the plate's `edge` falloff).
 - **Shot 04:** the flame painted into the photo is masked out at `flameUv` (radii `flameMask`) and replaced by the live
   flame at `flameBaseUv`.
+- **Shot 05 smoke:** the smoke painted into the panel is faded out by `scripts/clean_smoke.py` so only the live smoke
+  moves. Re-run it on a new render: `python3 scripts/clean_smoke.py <shot05_raw.jpg> public/plates/shot05.jpg [strength]`.
 - **Depth maps:** `public/plates/shotNN_depth.png` (white = near). The current ones are hand-made blobs from
   `scripts/fake_depth.py`. Replace them with Depth Anything V2 output for real parallax.
 - **Wide plate 03:** the square panel is widened with soft bokeh (`shot03_wide.jpg`, `scripts/extend_plate.py`) so the
