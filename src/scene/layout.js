@@ -114,23 +114,23 @@ export const PLATE7 = {
 
 // AFK room: slumped in the chair
 export const PLATE8 = {
-  src: '/plates/shot08.jpg', // 1672x941 hi-res room render
+  src: '/plates/shot08.jpg', // 1672x941 hi-res room render ("Rainy Neo-Noir Apartment Reverie")
   depth: '/plates/shot08_depth.png',
   size: 16,
   aspect: 1672 / 941,
   depthScale: 2,
   position: [400, 0, 0],
-  screen: { quad: [[0.779, 0.276], [0.874, 0.244], [0.873, 0.412], [0.776, 0.421]], depth: 0.3 }, // TL TR BR BL
-  lampUv: [0.709, 0.236], // desk lamp shade opening
+  screen: { quad: [[0.785, 0.266], [0.886, 0.23], [0.883, 0.399], [0.782, 0.414]], depth: 0.3 }, // TL TR BR BL
+  lampUv: [0.715, 0.23], // desk lamp shade opening
   lampMask: [0.04, 0.025],
   // hotspot anchors: [u, v, depth 0..1]
   hotspots: {
-    monitor: [0.825, 0.33, 0.3],
-    lamp: [0.705, 0.2, 0.3],
+    monitor: [0.834, 0.32, 0.3],
+    lamp: [0.72, 0.215, 0.3],
     window: [0.585, 0.3, 0.05], // city through the glass, between him and the lamp
-    man: [0.43, 0.27, 0.5],
-    music: [0.168, 0.39, 0.4], // the speaker
-    contact: [0.8, 0.475, 0.3], // desk
+    man: [0.43, 0.25, 0.5],
+    music: [0.17, 0.39, 0.4], // the speaker
+    contact: [0.79, 0.47, 0.3], // desk, by the glass bowl
   },
 }
 

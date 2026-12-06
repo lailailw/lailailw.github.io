@@ -104,7 +104,7 @@ d[ellipse(0.42, 0.24, 0.05, 0.09)] = 0.48       # head
 d[ellipse(0.6, 0.62, 0.22, 0.22)] = 0.65        # legs
 d[ellipse(0.75, 0.86, 0.15, 0.1)] = 0.85        # shoes
 d[(y > 0.82)] = np.maximum(d[(y > 0.82)], 0.55 + (y[(y > 0.82)] - 0.82) * 1.5)  # floor toward camera
-save("shot08_depth.png", d, blur=12, stamps=[(0.772, 0.24, 0.878, 0.425, 0.3)])
+save("shot08_depth.png", d, blur=12, stamps=[(0.778, 0.225, 0.89, 0.42, 0.3)])
 
 # shot09: looking into the camera. face near, bokeh far
 d = np.full((N, N), 0.08)
