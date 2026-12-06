@@ -74,7 +74,7 @@ export function Overlay({ entered }) {
 
   return (
     <>
-      <div ref={root} className={`overlay ${entered ? 'overlay--on' : ''} ${ui.afk ? 'overlay--afk' : ''}`}>
+      <div ref={root} className={`overlay ${entered ? 'overlay--on' : ''} ${ui.afk ? 'overlay--afk' : ''} ${ui.panel === 'contact' ? 'overlay--contact' : ''}`}>
         <nav className="nav">
           <span className="nav__mark">{content.name}</span>
           <div className="nav__links">
@@ -184,7 +184,8 @@ export function Overlay({ entered }) {
         {ui.afk && <p className="afk-mark">afk · move to wake</p>}
       </div>
 
-      {ui.panel && <Panel kind={ui.panel} />}
+      {ui.panel === 'projects' && <Panel />}
+      {ui.panel === 'contact' && <Contact />}
 
       {/* scroll length: the film is driven by this spacer */}
       <div className="scroll-spacer" />
@@ -202,15 +203,14 @@ function ProjectLink({ url }) {
   )
 }
 
-function Panel({ kind }) {
+/** Projects grid (modal). */
+function Panel() {
   const close = () => setUI({ panel: null })
   return (
     <div className="panel" role="dialog" aria-modal="true" onClick={close}>
       <div className="panel__card" onClick={(e) => e.stopPropagation()}>
         <button className="panel__close" onClick={close} aria-label="Close">✕</button>
-        {kind === 'projects' ? (
-          <>
-            <h2 className="panel__title">Selected work</h2>
+        <h2 className="panel__title">Selected work</h2>
             <div className="panel__grid">
               {content.projects.map((pr) => (
                 <article key={pr.name} className="panel__item">
@@ -222,25 +222,34 @@ function Panel({ kind }) {
                 </article>
               ))}
             </div>
-          </>
-        ) : (
-          <>
-            <h2 className="panel__title">Say hello</h2>
-            <ul className="panel__contact">
-              {content.contact.map((c) => (
-                <li key={c.label}>
-                  <span>{c.label}</span>
-                  <a href={c.href} target="_blank" rel="noreferrer">{c.value}</a>
-                </li>
-              ))}
-              <li>
-                <span>Résumé</span>
-                <a href={content.resumeUrl} download>Download PDF</a>
-              </li>
-            </ul>
-          </>
-        )}
       </div>
     </div>
+  )
+}
+
+/** Contact outro: the scene cuts (behind smoke) to him looking into the camera; details sit on the left. */
+function Contact() {
+  const close = () => setUI({ panel: null })
+  return (
+    <section className="contact" role="dialog" aria-modal="true" aria-label="Contact">
+      <button className="contact__close" onClick={close} aria-label="Close">← back</button>
+      <div className="contact__body">
+        <p className="contact__kicker">{content.location}</p>
+        <h2 className="contact__title">Say hello.</h2>
+        <p className="contact__line">{content.contactLine}</p>
+        <ul className="contact__list">
+          {content.contact.map((c) => (
+            <li key={c.label}>
+              <span>{c.label}</span>
+              <a href={c.href} target="_blank" rel="noreferrer">{c.value}</a>
+            </li>
+          ))}
+          <li>
+            <span>Résumé</span>
+            <a href={content.resumeUrl} download>Download PDF</a>
+          </li>
+        </ul>
+      </div>
+    </section>
   )
 }

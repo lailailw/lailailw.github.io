@@ -4,7 +4,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useTexture } from '@react-three/drei'
 import { scroll, director } from '../scroll'
 import { ui } from '../ui/store'
-import { PLATE1, UMBRELLA, CITY_END, PLATE3, PLATE4, PLATE5, PLATE6, PLATE8, uvToWorld } from './layout'
+import { PLATE1, UMBRELLA, CITY_END, PLATE3, PLATE9, PLATE4, PLATE5, PLATE6, PLATE8, uvToWorld } from './layout'
 import { CUTS, CITY, ROOM_INTERACTIVE, chapterAt, localIn, veilAt } from './timeline'
 
 const { damp, smoothstep, lerp } = THREE.MathUtils
@@ -68,6 +68,8 @@ export function CameraRig() {
   }, [aspect, camera.fov])
 
   const tmp = useMemo(() => ({ p: V(0, 0, 0), t: V(0, 0, 0), m: new THREE.Vector2() }), [])
+  // contact outro: smoke rises, cut to panel 9 while covered, smoke clears (and the same on the way back)
+  const cut = useMemo(() => ({ shown: false, veil: 0, since: 0 }), [])
 
   useFrame((state, dt) => {
     let next = damp(scroll.current, scroll.target, 3.5, dt)
@@ -83,10 +85,27 @@ export function CameraRig() {
     const e = ease(u)
     director.chapter = ch.id
     director.local = u
-    director.veil = veilAt(p)
     let amp = 0.35
 
-    if (ch.id === 'city') {
+    const want = ui.panel === 'contact'
+    if (want !== cut.shown) {
+      cut.veil = Math.min(1, cut.veil + dt / 0.45)
+      if (cut.veil >= 1) {
+        cut.shown = want
+        cut.since = state.clock.elapsedTime
+      }
+    } else cut.veil = Math.max(0, cut.veil - dt / 0.7)
+    director.veil = Math.max(veilAt(p), cut.veil)
+    director.contact = cut.shown
+
+    if (cut.shown) {
+      director.rain = 1
+      const [fx, fy, fz] = PLATE9.focus
+      const k = ease(Math.min((state.clock.elapsedTime - cut.since) / 14, 1)) // slow push-in
+      tmp.p.set(fx + lerp(-0.3, 0.4, k), fy + lerp(-0.2, 0.1, k), fz + lerp(PLATE9.dist[0], PLATE9.dist[1], k))
+      tmp.t.set(fx + lerp(0, 0.5, k), fy + 0.2, fz)
+      amp = 0.35
+    } else if (ch.id === 'city') {
       const t = smoothstep(u, CITY.travelFrom, CITY.travelTo)
       director.t = t
       director.rain = 1

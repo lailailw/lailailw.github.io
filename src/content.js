@@ -10,6 +10,8 @@ export const content = {
     { label: 'LinkedIn', value: 'linkedin.com/in/liang-wei-lai', href: 'https://www.linkedin.com/in/liang-wei-lai-4b2444116/' },
   ],
 
+  contactLine: 'Rain or not, I usually reply within a day.',
+
   // AI songs. Played in the AFK room; Sound toggle works anywhere.
   songs: [
     { title: 'Black in the Smoke', src: '/audio/song1.mp3', cover: '/audio/song1.jpg' },

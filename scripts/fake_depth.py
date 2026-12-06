@@ -82,4 +82,11 @@ d[ellipse(0.75, 0.75, 0.25, 0.2)] = 0.75        # legs
 d[y > 0.78] = np.maximum(d[y > 0.78], 0.4 + (y[y > 0.78] - 0.78) * 2.0)  # floor toward camera
 d[ellipse(0.86, 0.88, 0.1, 0.07)] = 0.85        # shoes
 save("shot08_depth.png", d, blur=14, stamps=[(0.86, 0.26, 0.995, 0.4, 0.3)])
+# shot09: looking into the camera. face near, bokeh far, blurred bottle in the foreground left
+d = np.full((N, N), 0.08)
+d[ellipse(0.5, 0.3, 0.38, 0.3)] = 0.7          # hair
+d[ellipse(0.53, 0.47, 0.22, 0.27)] = 0.85       # face
+d[ellipse(0.62, 1.0, 0.5, 0.3)] = 0.8           # shoulders
+d[ellipse(0.18, 0.85, 0.15, 0.3)] = 0.6         # bottle (out of focus)
+save("shot09_depth.png", d, blur=16)
 print("ok")

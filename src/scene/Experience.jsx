@@ -14,7 +14,7 @@ import { director } from '../scroll'
 import { ui } from '../ui/store'
 import { content } from '../content'
 import { IGNITE } from './timeline'
-import { PLATE1, PLATE2, UMBRELLA, PLATE3, PLATE4, PLATE5, PLATE6, PLATE8, uvToWorld, screenRect } from './layout'
+import { PLATE1, PLATE2, UMBRELLA, PLATE3, PLATE9, PLATE4, PLATE5, PLATE6, PLATE8, uvToWorld, screenRect } from './layout'
 
 const { smoothstep } = MathUtils
 const inCity = () => director.chapter === 'city'
@@ -82,6 +82,9 @@ export function Experience() {
       <DepthPlate {...PLATE2} opacity={plate2Opacity} />
       <Umbrella position={UMBRELLA.position} rotation={UMBRELLA.rotation} visible={umbrellaVisible} />
       <DepthPlate {...PLATE3} opacity={plate3Opacity} />
+
+      {/* contact outro (Contact opens it from anywhere) */}
+      <DepthPlate {...PLATE9} opacity={() => (director.contact ? 1 : 0)} exposure={() => 1.05} />
 
       {/* chapter 2 — lighter */}
       <DepthPlate

@@ -45,14 +45,33 @@ export const UMBRELLA = {
 
 // where the camera ends after diving through the canopy; panel 3 is framed from here
 export const CITY_END = [P1_UMB[0] + 0.7, P1_UMB[1] - 0.3, -10.6]
-const FOCUS = [CITY_END[0], CITY_END[1] + 0.3, CITY_END[2] - 13]
+const WIDE = 1820 / 1024 // *_wide.jpg plates: square panel + soft bokeh grown off one side (scripts/extend_plate.py)
+const P3_DIST = 22.5 // camera → plate; pulled back so the About text gets the dark right half
+const FOCUS = [CITY_END[0], CITY_END[1] + 0.3, CITY_END[2] - P3_DIST]
+const P3_FACE = [FOCUS[0] - 7.4, FOCUS[1] + 0.8] // face left of frame
 export const PLATE3 = {
-  src: '/plates/shot03.jpg', // panel 3: face-on under the umbrella
-  depth: '/plates/shot03_depth.png',
+  src: '/plates/shot03_wide.jpg', // panel 3 widened to the right (face at u 0.55 of the square part)
+  depth: '/plates/shot03_wide_depth.png',
   size: 22,
   depthScale: 3,
-  position: [FOCUS[0] - 2.55, FOCUS[1] + 0.2, FOCUS[2]], // his face left of frame, city bokeh right for text
+  // square part starts at the plate's left edge; face sits 0.55 * size into it
+  position: [P3_FACE[0] - 0.55 * 22 + (22 * WIDE) / 2, P3_FACE[1], FOCUS[2]],
   focus: FOCUS,
+}
+
+// ---------- contact outro (opens from Contact; not on the scroll path) ----------
+const C_FOCUS = [500, 0, 0]
+const C_FACE = [C_FOCUS[0] + 7.0, C_FOCUS[1] + 0.9] // face right, contact details on the left
+const P9_W = 2140 / 1024 // panel 9 grown 796 px to the left and 320 px to the right
+export const PLATE9 = {
+  src: '/plates/shot09_wide2.jpg',
+  depth: '/plates/shot09_wide2_depth.png',
+  size: 22,
+  depthScale: 2.5,
+  // the square part ends 320 px (of 1024) before the plate's right edge; face at u 0.52, v 0.45 of it
+  position: [C_FACE[0] + (0.48 + 320 / 1024) * 22 - (22 * P9_W) / 2, C_FACE[1] - 0.05 * 22, 0],
+  focus: C_FOCUS,
+  dist: [23, 20.5], // slow push-in after the cut
 }
 
 // ---------- chapter 2: lighter ----------

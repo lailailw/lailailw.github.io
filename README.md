@@ -9,6 +9,7 @@ Scroll-driven short film built with React Three Fiber.
 | Exhale | 05 | 0.42 – 0.64 | Live smoke → Experience 02–04 → résumé download |
 | Desk | 06 | 0.64 – 0.85 | Live monitor types each project → Selected work |
 | Room | 08 | 0.85 – 1.0 | AFK space: hotspots, playlist, lightning, idle drift |
+| Contact (outro) | 09 | off the scroll path | Contact (nav or desk hotspot) cuts behind smoke to him looking into the camera; Esc / back returns |
 
 Chapter slices live in `src/scene/timeline.js`; every text window in `src/content.js` is chapter-local (0..1),
 so a chapter can be resized without touching copy.
@@ -49,6 +50,9 @@ npm run dev      # http://localhost:5173
   Re-measure both in `layout.js` for the new render.
 - **Depth maps:** `public/plates/shotNN_depth.png` (white = near). The current ones are hand-made blobs from
   `scripts/fake_depth.py`. Replace them with Depth Anything V2 output for real parallax.
+- **Wide plates:** shots 03 and 09 are square panels widened with soft bokeh (`*_wide.jpg`, `shot09_wide2.jpg`) by
+  `scripts/extend_plate.py`, so the camera can pull back and leave dark space for text. A real 16:9 render replaces them;
+  then re-check the face positions (`P3_FACE`, `C_FACE`) in `layout.js`.
 - **Songs:** `public/audio/song1-3.mp3` + `song1-3.jpg` covers (extracted from the MP3s' embedded artwork). Edit the list in `content.js`.
 - **Projects:** `content.projects` — `url: null` shows "Private · NDA", `'#'` shows "Demo link coming soon".
   `code` lines are what the monitor types.

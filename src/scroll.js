@@ -2,7 +2,7 @@
 export const scroll = { target: 0, current: 0 }
 
 // Values the camera director publishes each frame for other scene parts.
-export const director = { camZ: 100, t: 0, chapter: 'city', local: 0, veil: 0, rain: 1 }
+export const director = { camZ: 100, t: 0, chapter: 'city', local: 0, veil: 0, rain: 1, contact: false }
 
 export function initScroll() {
   const update = () => {
