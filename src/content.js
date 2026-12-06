@@ -41,7 +41,7 @@ export const content = {
   },
 
   // ---------- lighter + exhale ----------
-  experienceLabel: { from: ['lighter', 0.34], to: ['exhale', 0.8] },
+  experienceLabel: { from: ['lighter', 0.34], to: ['exhale', 0.66] },
   experience: [
     {
       ch: 'lighter',
@@ -59,8 +59,8 @@ export const content = {
     },
     {
       ch: 'exhale',
-      from: 0.0875,
-      to: 0.325,
+      from: 0.06,
+      to: 0.26,
       period: 'Apr 2019 — Jun 2023',
       role: 'Software Engineer',
       company: 'iMocha Sdn Bhd',
@@ -73,8 +73,8 @@ export const content = {
     },
     {
       ch: 'exhale',
-      from: 0.3625,
-      to: 0.575,
+      from: 0.28,
+      to: 0.46,
       period: 'Sep 2017 — Dec 2017',
       role: 'Software Tester (Intern)',
       company: 'Hitachi eBworx — Hokenso',
@@ -86,8 +86,8 @@ export const content = {
     },
     {
       ch: 'exhale',
-      from: 0.6125,
-      to: 0.7875,
+      from: 0.48,
+      to: 0.64,
       period: '2025',
       role: 'WorkSight',
       company: 'Great AI Hackathon',
@@ -95,16 +95,16 @@ export const content = {
       points: ['An AI-powered tool that tracks working time, so teams can focus on real work, not timesheets.'],
     },
   ],
-  resumeCta: { ch: 'exhale', from: 0.825, to: 0.975, title: 'The rest is on paper.', button: 'Download résumé' },
+  resumeCta: { ch: 'exhale', from: 0.66, to: 0.875, title: 'The rest is on paper.', button: 'Download résumé' },
 
   // ---------- desk: projects ----------
   // TODO(user): replace links / blurbs with your real demos. url: null = private (shown as "Private · NDA").
-  projectsLabel: { ch: 'desk', from: 0.05, to: 0.97 },
+  projectsLabel: { ch: 'desk', from: 0.05, to: 0.84 },
   projects: [
     {
       ch: 'desk',
-      from: 0.08,
-      to: 0.28,
+      from: 0.06,
+      to: 0.25,
       name: 'WorkSight',
       kind: 'Great AI Hackathon 2025',
       stack: 'AI · Web',
@@ -114,8 +114,8 @@ export const content = {
     },
     {
       ch: 'desk',
-      from: 0.3,
-      to: 0.5,
+      from: 0.255,
+      to: 0.445,
       name: 'Wallet Super-App',
       kind: 'Soft Space · Android / iOS',
       stack: 'Kotlin · Swift · MVVM',
@@ -125,8 +125,8 @@ export const content = {
     },
     {
       ch: 'desk',
-      from: 0.52,
-      to: 0.72,
+      from: 0.45,
+      to: 0.64,
       name: 'Insurance Agent App',
       kind: 'iMocha · iOS / Backend',
       stack: 'Objective-C · CoreData · SQL',
@@ -136,8 +136,8 @@ export const content = {
     },
     {
       ch: 'desk',
-      from: 0.74,
-      to: 0.94,
+      from: 0.645,
+      to: 0.835,
       name: 'Comic-Panel Portfolio',
       kind: 'Personal · Web',
       stack: 'GSAP · Lenis · HTML/CSS',

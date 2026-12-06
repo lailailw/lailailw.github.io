@@ -1,7 +1,7 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { content } from '../content'
 import { scroll } from '../scroll'
-import { g } from '../scene/timeline'
+import { g, gLen } from '../scene/timeline'
 import { audio } from './audio'
 import { ui, setUI, subscribeUI, uiVersion } from './store'
 import { useLineTimeout } from '../scene/Room'
@@ -9,11 +9,12 @@ import { useLineTimeout } from '../scene/Room'
 const fade = (p, from, to, edge = 0.03) =>
   Math.min(Math.max((p - from) / edge, 0), 1) * Math.min(Math.max((to - p) / edge, 0), 1)
 
-// chapter-local window → data attributes (global progress)
-const win = (w, edge = 0.012) => ({
+// chapter-local window → data attributes (global progress). edge is chapter-local too,
+// so fades keep their proportion when a chapter is resized.
+const win = (w, edge = 0.04) => ({
   'data-from': w.from < 0 ? -1 : g(w.ch, w.from),
   'data-to': g(w.ch, w.to),
-  'data-edge': edge,
+  'data-edge': gLen(w.ch, edge),
 })
 
 const AFK_AFTER = 25000
@@ -88,7 +89,7 @@ export function Overlay({ entered }) {
         </nav>
 
         {/* city */}
-        <section className="hero" {...win(content.hero, 0.02)}>
+        <section className="hero" {...win(content.hero, 0.07)}>
           <p className="hero__kicker">{content.location}</p>
           <h1 className="hero__name">{content.name}</h1>
           <p className="hero__role">{content.role}</p>
@@ -99,7 +100,7 @@ export function Overlay({ entered }) {
             {c.text}
           </p>
         ))}
-        <section className="about" {...win(content.about, 0.012)}>
+        <section className="about" {...win(content.about, 0.045)}>
           <h2 className="about__heading">{content.about.heading}</h2>
           {content.about.lines.map((l) => (
             <p key={l} className="about__line">{l}</p>
@@ -134,7 +135,7 @@ export function Overlay({ entered }) {
             </ul>
           </article>
         ))}
-        <section className="cta" {...win(content.resumeCta, 0.015)} data-blur="1">
+        <section className="cta" {...win(content.resumeCta, 0.03)} data-blur="1">
           <p className="cta__title">{content.resumeCta.title}</p>
           <a className="cta__button" href={content.resumeUrl} download>
             {content.resumeCta.button}
@@ -142,7 +143,7 @@ export function Overlay({ entered }) {
         </section>
 
         {/* desk: projects */}
-        <p className="xp-label" {...win(content.projectsLabel, 0.01)}>Selected work</p>
+        <p className="xp-label" {...win(content.projectsLabel, 0.03)}>Selected work</p>
         {content.projects.map((pr, i) => (
           <article key={pr.name} className="xp project" {...win(pr)} data-blur="1">
             <p className="xp__index">
@@ -192,9 +193,10 @@ export function Overlay({ entered }) {
 
 function ProjectLink({ url }) {
   if (url === null) return <p className="project__private">Private · NDA</p>
+  if (url === '#') return <p className="project__private">Demo link coming soon</p>
   return (
     <a className="project__link" href={url} target="_blank" rel="noreferrer">
-      {url === '#' ? 'Demo link coming soon' : 'Open project ↗'}
+      Open project ↗
     </a>
   )
 }
