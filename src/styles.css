@@ -81,7 +81,8 @@ body { min-height: 100vh; }
   position: absolute; left: 2.4rem; top: 5.5rem; font-size: 0.68rem; letter-spacing: 0.4em; text-transform: uppercase; color: var(--dim);
 }
 .xp {
-  position: absolute; left: 2.4rem; top: 50%; translate: 0 -50%; width: min(28rem, 86vw); padding: 2rem 2.2rem 2rem 0;
+  /* box starts 1.4rem left of the text column (still at 2.4rem) so the copy never touches its edge */
+  position: absolute; left: 1rem; top: 50%; translate: 0 -50%; width: min(29.4rem, 90vw); padding: 2rem 2.2rem 2rem 1.4rem;
   background: linear-gradient(270deg, rgba(3, 4, 6, 0) 0%, rgba(3, 4, 6, 0.5) 25%);
 }
 .xp__index { font-size: 0.62rem; letter-spacing: 0.3em; color: #5d6577; margin-bottom: 1.2rem; }
