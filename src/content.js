@@ -18,6 +18,7 @@ export const content = {
     { title: 'Midnight Pulse', src: '/audio/song2.mp3', cover: '/audio/song2.jpg' },
     { title: 'Midnight Pulse (Remix)', src: '/audio/song3.mp3', cover: '/audio/song3.jpg' },
   ],
+  songCredit: 'by lw - made by SUNO',
 
   // ---------- city ----------
   hero: { ch: 'city', from: -1, to: 0.092 },

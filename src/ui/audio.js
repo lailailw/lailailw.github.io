@@ -10,6 +10,7 @@ export const audio = {
   available: false,
   playing: false,
   userPaused: false, // never auto-start again once the visitor paused
+  picked: false, // the visitor skipped a track: from then on the playlist runs; until then song 1 loops
   index: 0,
   get song() {
     return content.songs[this.index]
@@ -57,11 +58,15 @@ export const audio = {
     this.playing ? this.pause() : this.play()
   },
   next() {
+    this.picked = true
+    if (el) el.loop = false
     const was = this.playing
     this.load(this.index + 1)
     if (was) this.play()
   },
   prev() {
+    this.picked = true
+    if (el) el.loop = false
     const was = this.playing
     this.load(this.index - 1)
     if (was) this.play()
@@ -74,6 +79,7 @@ export const audio = {
 
 if (el) {
   el.preload = 'auto'
+  el.loop = true // default: "Black in the Smoke" on repeat until the visitor picks another song
   el.addEventListener('canplay', () => {
     audio.available = true
     emit()

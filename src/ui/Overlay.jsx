@@ -173,6 +173,7 @@ export function Overlay({ entered }) {
             <div className="player__meta">
               <span className="player__kicker">{audio.playing ? 'now playing' : 'paused'}</span>
               <Decode className="player__title" text={song.title} key={song.title} />
+              <span className="player__credit">{content.songCredit}</span>
             </div>
             <div className="player__ctrl">
               <button onClick={() => audio.prev()} aria-label="Previous">⏮</button>

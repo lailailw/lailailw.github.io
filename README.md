@@ -61,7 +61,7 @@ npm run dev      # http://localhost:5173
   `scripts/fake_depth.py`. Replace them with Depth Anything V2 output for real parallax.
 - **Wide plate 03:** the square panel is widened with soft bokeh (`shot03_wide.jpg`, `scripts/extend_plate.py`) so the
   camera can pull back and leave dark space for About. A real 16:9 render replaces it; then re-check `P3_FACE` in `layout.js`.
-- **Songs:** `public/audio/song1-3.mp3` + `song1-3.jpg` covers (extracted from the MP3s' embedded artwork). Edit the list in `content.js`.
+- **Songs:** `public/audio/song1-3.mp3` + `song1-3.jpg` covers (256×256; corners rounded in CSS). Song 1 loops until the visitor presses next/prev, then the playlist runs; credit line is `songCredit`. Edit the list in `content.js`.
 - **Projects:** `content.projects` — `url: null` shows "Private · NDA", `'#'` shows "Demo link coming soon".
   `code` lines are what the monitor types.
 - **Monitors / hotspots:** screen quads (4 perspective corners, TL TR BR BL) and hotspot anchors are uv points in `layout.js` (`PLATE6`, `PLATE8`, lamp mask `lampMask`);
