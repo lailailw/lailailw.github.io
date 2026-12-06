@@ -6,6 +6,7 @@ import { audio } from './audio'
 import { ui, setUI, subscribeUI, uiVersion } from './store'
 import { useLineTimeout } from '../scene/Room'
 import { Neon } from './Neon'
+import { Decode } from './Decode'
 
 const fade = (p, from, to, edge = 0.03) =>
   Math.min(Math.max((p - from) / edge, 0), 1) * Math.min(Math.max((to - p) / edge, 0), 1)
@@ -34,6 +35,9 @@ export function Overlay({ entered }) {
       root.current.querySelectorAll('[data-from]').forEach((el) => {
         const o = fade(p, +el.dataset.from, +el.dataset.to, +(el.dataset.edge || 0.03))
         el.style.opacity = o
+        // fading in from hidden → let Decode text inside replay
+        if (o > 0.02 && !(el._shown > 0.02)) el.dispatchEvent(new Event('reveal'))
+        el._shown = o
         el.style.transform = `translateY(${(1 - o) * 12}px)`
         el.style.pointerEvents = o > 0.5 ? 'auto' : 'none'
         if (el.dataset.blur) el.style.filter = o < 1 ? `blur(${(1 - o) * 10}px)` : ''
@@ -91,7 +95,7 @@ export function Overlay({ entered }) {
 
         {/* city */}
         <section className="hero" {...win(content.hero, 0.07)}>
-          <p className="hero__kicker">{content.location}</p>
+          <Decode as="p" className="hero__kicker" text={content.location} on={entered} delay={2200} />
           <Neon as="h1" className="hero__name" text={content.name} on={entered} />
           <Neon as="p" className="hero__role" text={content.role} on={entered} intensity={0.5} />
         </section>
@@ -102,7 +106,7 @@ export function Overlay({ entered }) {
           </p>
         ))}
         <section className="about" {...win(content.about, 0.045)}>
-          <h2 className="about__heading">{content.about.heading}</h2>
+          <Decode as="h2" className="about__heading" text={content.about.heading} />
           {content.about.lines.map((l) => (
             <p key={l} className="about__line">{l}</p>
           ))}
@@ -110,7 +114,7 @@ export function Overlay({ entered }) {
             {content.about.facts.map(([k, v]) => (
               <div key={k}>
                 <dt>{k}</dt>
-                <dd>{v}</dd>
+                <Decode as="dd" text={v} delay={250} />
               </div>
             ))}
           </dl>
@@ -118,16 +122,14 @@ export function Overlay({ entered }) {
 
         {/* lighter + exhale */}
         <p className="xp-label" data-from={g(...xpLabel.from)} data-to={g(...xpLabel.to)} data-edge="0.01">
-          Experience
+          <Decode text="Experience" />
         </p>
         {content.experience.map((x, i) => (
           <article key={x.company} className="xp" {...win(x)} data-blur="1">
-            <p className="xp__index">
-              {String(i + 1).padStart(2, '0')} / {String(content.experience.length).padStart(2, '0')}
-            </p>
-            <p className="xp__period">{x.period}</p>
-            <h3 className="xp__role">{x.role}</h3>
-            <p className="xp__company">{x.company}</p>
+            <Decode as="p" className="xp__index" text={`${String(i + 1).padStart(2, '0')} / ${String(content.experience.length).padStart(2, '0')}`} />
+            <Decode as="p" className="xp__period" text={x.period} delay={120} />
+            <Decode as="h3" className="xp__role" text={x.role} delay={200} />
+            <Decode as="p" className="xp__company" text={x.company} delay={380} />
             <p className="xp__project">{x.project}</p>
             <ul className="xp__points">
               {x.points.map((pt) => (
@@ -137,7 +139,7 @@ export function Overlay({ entered }) {
           </article>
         ))}
         <section className="cta" {...win(content.resumeCta, 0.03)} data-blur="1">
-          <p className="cta__title">{content.resumeCta.title}</p>
+          <Decode as="p" className="cta__title" text={content.resumeCta.title} />
           <a className="cta__button" href={content.resumeUrl} download>
             {content.resumeCta.button}
           </a>
@@ -145,15 +147,13 @@ export function Overlay({ entered }) {
 
         {/* desk: projects */}
         {content.projectsLabels.map((l) => (
-          <p key={l.ch} className="xp-label" {...win(l, 0.03)}>Selected work</p>
+          <p key={l.ch} className="xp-label" {...win(l, 0.03)}><Decode text="Selected work" /></p>
         ))}
         {content.projects.map((pr, i) => (
           <article key={pr.name} className="xp project" {...win(pr)} data-blur="1">
-            <p className="xp__index">
-              {String(i + 1).padStart(2, '0')} / {String(content.projects.length).padStart(2, '0')}
-            </p>
-            <p className="xp__period">{pr.kind}</p>
-            <h3 className="xp__role">{pr.name}</h3>
+            <Decode as="p" className="xp__index" text={`${String(i + 1).padStart(2, '0')} / ${String(content.projects.length).padStart(2, '0')}`} />
+            <Decode as="p" className="xp__period" text={pr.kind} delay={120} />
+            <Decode as="h3" className="xp__role" text={pr.name} delay={200} />
             <p className="xp__project">{pr.stack}</p>
             <p className="project__blurb">{pr.blurb}</p>
             <ProjectLink url={pr.url} />
@@ -172,7 +172,7 @@ export function Overlay({ entered }) {
             <img className="player__cover" src={song.cover} alt="" />
             <div className="player__meta">
               <span className="player__kicker">{audio.playing ? 'now playing' : 'paused'}</span>
-              <span className="player__title">{song.title}</span>
+              <Decode className="player__title" text={song.title} key={song.title} />
             </div>
             <div className="player__ctrl">
               <button onClick={() => audio.prev()} aria-label="Previous">⏮</button>
@@ -212,12 +212,12 @@ function Panel() {
     <div className="panel" role="dialog" aria-modal="true" onClick={close}>
       <div className="panel__card" onClick={(e) => e.stopPropagation()}>
         <button className="panel__close" onClick={close} aria-label="Close">✕</button>
-        <h2 className="panel__title">Selected work</h2>
+        <Decode as="h2" className="panel__title" text="Selected work" />
             <div className="panel__grid">
               {content.projects.map((pr) => (
                 <article key={pr.name} className="panel__item">
                   <p className="xp__period">{pr.kind}</p>
-                  <h3>{pr.name}</h3>
+                  <Decode as="h3" text={pr.name} delay={150} />
                   <p className="xp__project">{pr.stack}</p>
                   <p className="project__blurb">{pr.blurb}</p>
                   <ProjectLink url={pr.url} />
@@ -236,8 +236,8 @@ function Contact() {
     <section className="contact" role="dialog" aria-modal="true" aria-label="Contact">
       <button className="contact__close" onClick={close} aria-label="Close">← back</button>
       <div className="contact__body">
-        <p className="contact__kicker">{content.location}</p>
-        <h2 className="contact__title">Say hello.</h2>
+        <Decode as="p" className="contact__kicker" text={content.location} />
+        <Decode as="h2" className="contact__title" text="Say hello." delay={150} />
         <p className="contact__line">{content.contactLine}</p>
         <ul className="contact__list">
           {content.contact.map((c) => (

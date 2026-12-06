@@ -38,6 +38,7 @@ npm run dev      # http://localhost:5173
 | Rain / umbrella (impacts, run-off) | `src/scene/Rain.jsx`, `Umbrella.jsx`, `UmbrellaWater.jsx` |
 | Lighter flame (cursor air: lean, wake, gutter, embers) / smoke | `src/scene/Flame.jsx`, `Smoke.jsx` |
 | Live monitor screens | `src/scene/Monitor.jsx` |
+| Cipher-decode text (headings, labels, dates, names) | `src/ui/Decode.jsx` (glyph style: `.dc__c` in `styles.css`) |
 | AFK room (hotspots, lightning, auto music) | `src/scene/Room.jsx`, `src/ui/store.js` |
 | Playlist | `src/ui/audio.js` (songs listed in `content.js`) |
 | Post FX (bloom, grain, vignette) | `src/scene/Experience.jsx` |

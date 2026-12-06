@@ -234,3 +234,12 @@ body { min-height: 100vh; }
 @media (prefers-reduced-motion: reduce) {
   .scroll-hint { animation: none; }
 }
+
+/* cipher decode (src/ui/Decode.jsx): the real letter holds the layout, a random glyph is drawn over it */
+.dc__c { position: relative; }
+.dc__c.is-scr { color: transparent; }
+.dc__c.is-scr::after {
+  content: attr(data-g); position: absolute; left: 50%; top: 0; translate: -50% 0;
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-style: normal; font-weight: 400; font-size: 0.82em;
+  color: #9fb8e6; text-shadow: 0 0 8px rgba(140, 175, 255, 0.55); opacity: 0.85;
+}
