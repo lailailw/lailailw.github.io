@@ -73,7 +73,7 @@ export const PLATE4 = {
   depthScale: 2,
   position: [100, 0, 0],
   flameUv: [0.6, 0.41], // centre of the painted flame (masked out; live flame replaces it)
-  flameMask: [0.03, 0.1], // mask radii (plate-height units)
+  flameMask: [0.04, 0.11], // mask radii (plate-height units)
   flameBaseUv: [0.598, 0.535], // lighter nozzle
 }
 

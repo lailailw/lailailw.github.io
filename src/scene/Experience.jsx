@@ -97,7 +97,7 @@ export function Experience() {
         exposure={plate4Exposure}
         light={flameLevel}
       />
-      <Flame position={flamePos} height={2.3} level={flameLevel} />
+      <Flame position={flamePos} height={3.1} level={flameLevel} />
 
       {/* chapter 3 — exhale */}
       <DepthPlate {...PLATE5} opacity={() => (director.chapter === 'exhale' ? 1 : 0)} exposure={() => 0.9} />
