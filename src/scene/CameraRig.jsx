@@ -154,7 +154,8 @@ export function CameraRig() {
     } else if (ch.id === 'desk') {
       director.rain = 0
       // drift right and in, toward the monitor at the right edge
-      frame(PLATE6, lerp(0.5, 0.75, e), lerp(0.5, 0.42, e), lerp(0.96, 0.78, e), tmp.p, tmp.t)
+      // 16:9 plate: end tight enough (0.64 of its height) that wide screens still travel right
+      frame(PLATE6, lerp(0.5, 0.75, e), lerp(0.5, 0.4, e), lerp(0.96, 0.64, e), tmp.p, tmp.t)
       amp = 0.3
     } else if (ch.id === 'still') {
       director.rain = 0

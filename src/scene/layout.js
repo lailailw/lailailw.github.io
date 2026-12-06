@@ -92,15 +92,15 @@ export const PLATE5 = {
 
 // desk / projects 01-02: drinking at the desk, monitor on the right edge
 export const PLATE6 = {
-  src: '/plates/shot06.jpg',
+  src: '/plates/shot06.jpg', // 1672x941 hi-res render ("Rainy Noir Hacker at Night")
   depth: '/plates/shot06_depth.png',
   size: 16,
-  aspect: CINE,
+  aspect: 1672 / 941,
   depthScale: 2,
   edge: 0.02, // monitor touches the right edge
   position: [300, 0, 0],
   // screen corners TL, TR, BR, BL (uv; the monitor is seen in perspective), flat depth stamped in the depth map
-  screen: { quad: [[0.871, 0.219], [0.995, 0.178], [0.995, 0.556], [0.871, 0.571]], depth: 0.3 },
+  screen: { quad: [[0.906, 0.278], [0.998, 0.257], [0.998, 0.531], [0.907, 0.534]], depth: 0.3 },
 }
 
 // still life / projects 03-04: ashtray, bottles, monitor out of focus behind

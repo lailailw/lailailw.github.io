@@ -72,17 +72,20 @@ d[ellipse(0.53, 0.45, 0.2, 0.5)] = 0.8          # face
 d[ellipse(0.45, 0.92, 0.12, 0.2)] = 0.75        # neck
 save("shot05_depth.png", d, blur=14)
 
-# shot06: drinking at the desk. window far, man mid, bottles/table near
+# shot06 (hi-res 16:9 render "Rainy Noir Hacker at Night"): drinking at the desk. window far, man mid,
+# bottles/glasses + table edge near, monitor on the right edge
 d = np.full((N, N), 0.05)
-d[(x < 0.35) & (y > 0.38)] = 0.6                # bottles + desk left
-d[(x > 0.74) & (y > 0.55) & (y < 0.8)] = 0.45   # desk right
-d[ellipse(0.8, 0.25, 0.04, 0.06)] = 0.35        # lamp
-d[ellipse(0.38, 0.6, 0.06, 0.25)] = 0.45        # chair back
-d[ellipse(0.53, 0.62, 0.2, 0.45)] = 0.55        # body
-d[ellipse(0.51, 0.27, 0.06, 0.16)] = 0.55       # head
-d[ellipse(0.6, 0.25, 0.06, 0.08)] = 0.6         # bottle at the mouth
-d[y > 0.86] = 0.85                              # table edge
-save("shot06_depth.png", d, blur=12, stamps=[(0.865, 0.17, 1.0, 0.58, 0.3)])
+d[(x < 0.27) & (y > 0.36)] = 0.6                 # bottles + glasses left
+d[(x < 0.5) & (y > 0.8)] = 0.8                   # table edge, front left
+d[(x > 0.78) & (y > 0.56) & (y < 0.75)] = 0.4    # desk right (glass, keyboard)
+d[ellipse(0.81, 0.26, 0.04, 0.05)] = 0.35        # lamp
+d[ellipse(0.31, 0.58, 0.04, 0.16)] = 0.45        # chair back
+d[ellipse(0.56, 0.68, 0.24, 0.36)] = 0.55        # body
+d[ellipse(0.5, 0.3, 0.07, 0.15)] = 0.55          # head + hair
+d[ellipse(0.62, 0.25, 0.06, 0.07)] = 0.62        # bottle + hand at the mouth
+d[ellipse(0.68, 0.38, 0.05, 0.1)] = 0.58         # forearm
+d[ellipse(0.88, 0.88, 0.14, 0.14)] = 0.7         # legs, lower right
+save("shot06_depth.png", d, blur=12, stamps=[(0.9, 0.24, 1.0, 0.56, 0.3)])
 
 # shot07: still life. bottles + ashtray near, monitor bokeh far
 d = np.full((N, N), 0.1)
