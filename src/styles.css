@@ -222,6 +222,9 @@ body { min-height: 100vh; }
   .xp-label { left: 1.3rem; top: 4.2rem; }
   .xp__role { font-size: 1.8rem; }
   .player { right: 1rem; left: 1rem; bottom: 1rem; }
+  /* AFK room on phones: no hotspots or hint, just the music player */
+  .hotspot, .room-hint, .afk-mark { display: none !important; }
+  .overlay--afk .player { opacity: 1; pointer-events: auto; } /* the only control: keep it through AFK */
   .panel__card { padding: 1.6rem; }
   .contact { background: linear-gradient(0deg, rgba(3, 4, 6, 0.85) 0%, rgba(3, 4, 6, 0.4) 55%, rgba(3, 4, 6, 0) 75%); }
   .contact__body { left: 1.4rem; right: 1.4rem; top: auto; bottom: 2rem; translate: none; width: auto; }
