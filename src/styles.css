@@ -32,11 +32,11 @@ body { min-height: 100vh; }
 .nav a:hover, .nav__sound:hover { opacity: 1; }
 .nav__soon { opacity: 0.3; cursor: default; }
 
-/* hero: neon sign hung in the dark upper-right, clear of the man and the street lamps */
-.hero { position: absolute; right: 2.6rem; top: 17vh; max-width: 46rem; text-align: right; }
+/* hero: neon sign low on the left, over the dark blurred passer-by; clear of him and the bright skyline */
+.hero { position: absolute; left: 2.6rem; bottom: 5.5rem; max-width: 46rem; text-align: left; }
 .hero::before {
   /* soft dark scrim so the sign reads on any plate / viewport */
-  content: ''; position: absolute; inset: -5rem -4rem -5rem -8rem; z-index: -1;
+  content: ''; position: absolute; inset: -5rem -8rem -4rem -4rem; z-index: -1;
   background: radial-gradient(closest-side, rgba(3, 4, 6, 0.62), rgba(3, 4, 6, 0));
 }
 .hero__kicker { font-size: 0.7rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--dim); margin-bottom: 1rem; }
@@ -207,7 +207,7 @@ body { min-height: 100vh; }
 @media (max-width: 720px) {
   .nav { padding: 1.1rem 1.2rem; }
   .nav__mark { display: none; }
-  .hero { right: 1.3rem; left: 1.3rem; top: 5.5rem; }
+  .hero { left: 1.3rem; right: 1.3rem; bottom: 5rem; }
   .about { right: 0; left: 0; margin: auto; top: auto; bottom: 2rem; translate: none; background: rgba(3, 4, 6, 0.6); }
   .xp, .cta { left: 1.2rem; right: 1.2rem; width: auto; top: auto; bottom: 2rem; translate: none; padding: 1.4rem; background: rgba(3, 4, 6, 0.65); }
   .xp-label { left: 1.3rem; top: 4.2rem; }

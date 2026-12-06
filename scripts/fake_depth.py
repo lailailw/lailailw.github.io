@@ -82,7 +82,7 @@ d[ellipse(0.53, 0.62, 0.2, 0.45)] = 0.55        # body
 d[ellipse(0.51, 0.27, 0.06, 0.16)] = 0.55       # head
 d[ellipse(0.6, 0.25, 0.06, 0.08)] = 0.6         # bottle at the mouth
 d[y > 0.86] = 0.85                              # table edge
-save("shot06_depth.png", d, blur=12, stamps=[(0.875, 0.19, 1.0, 0.57, 0.3)])
+save("shot06_depth.png", d, blur=12, stamps=[(0.865, 0.17, 1.0, 0.58, 0.3)])
 
 # shot07: still life. bottles + ashtray near, monitor bokeh far
 d = np.full((N, N), 0.1)
@@ -101,7 +101,7 @@ d[ellipse(0.41, 0.12, 0.05, 0.1)] = 0.45        # head
 d[ellipse(0.7, 0.75, 0.25, 0.2)] = 0.75         # legs
 d[ellipse(0.83, 0.9, 0.12, 0.1)] = 0.9          # shoes
 d[ellipse(0.08, 0.85, 0.1, 0.25)] = 0.85        # bottles foreground left
-save("shot08_depth.png", d, blur=12, stamps=[(0.795, 0.12, 0.875, 0.355, 0.3)])
+save("shot08_depth.png", d, blur=12, stamps=[(0.79, 0.1, 0.885, 0.375, 0.3)])
 
 # shot09: looking into the camera. face near, bokeh far
 d = np.full((N, N), 0.08)

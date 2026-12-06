@@ -63,6 +63,6 @@ npm run dev      # http://localhost:5173
 - **Songs:** `public/audio/song1-3.mp3` + `song1-3.jpg` covers (extracted from the MP3s' embedded artwork). Edit the list in `content.js`.
 - **Projects:** `content.projects` — `url: null` shows "Private · NDA", `'#'` shows "Demo link coming soon".
   `code` lines are what the monitor types.
-- **Monitors / hotspots:** screen rects and hotspot anchors are uv points in `layout.js` (`PLATE6`, `PLATE8`, lamp mask `lampMask`);
+- **Monitors / hotspots:** screen quads (4 perspective corners, TL TR BR BL) and hotspot anchors are uv points in `layout.js` (`PLATE6`, `PLATE8`, lamp mask `lampMask`);
   the screen's flat depth is stamped into the depth map by `scripts/fake_depth.py`.
 - **Resume:** `public/resume.pdf`. Experience copy in `content.js` is condensed from it.

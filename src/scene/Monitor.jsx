@@ -8,8 +8,10 @@ const KEYWORDS = /\b(?:const|let|await|class|private|val|fun|return|SELECT|FROM|
 /**
  * Live monitor screen drawn on a canvas. getScreen() returns { title, lines, key }.
  * When key changes, typing restarts. Drawn ~20 fps.
+ * corners: world-space TL, TR, BR, BL of the screen as painted (perspective quad); the canvas is
+ * stretched over it bilinearly so it sits exactly on the monitor in the photo.
  */
-export function Monitor({ getScreen, opacity = () => 1, width, height, ...props }) {
+export function Monitor({ getScreen, opacity = () => 1, corners, width, height }) {
   const mat = useRef()
   const state = useRef({ key: null, start: 0, lastDraw: 0 })
   // canvas matches the screen's aspect so text isn't stretched
@@ -23,6 +25,27 @@ export function Monitor({ getScreen, opacity = () => 1, width, height, ...props 
     texture.colorSpace = THREE.SRGBColorSpace
     return { canvas, ctx, texture }
   }, [])
+
+  const geometry = useMemo(() => {
+    const g = new THREE.PlaneGeometry(1, 1, 12, 12)
+    const pos = g.attributes.position
+    const uv = g.attributes.uv
+    const [tl, tr, br, bl] = corners.map((c) => new THREE.Vector3(...c))
+    const top = new THREE.Vector3()
+    const bottom = new THREE.Vector3()
+    const p = new THREE.Vector3()
+    for (let i = 0; i < pos.count; i++) {
+      const s = uv.getX(i)
+      const t = uv.getY(i) // 1 = top
+      top.lerpVectors(tl, tr, s)
+      bottom.lerpVectors(bl, br, s)
+      p.lerpVectors(bottom, top, t)
+      pos.setXYZ(i, p.x, p.y, p.z)
+    }
+    g.computeBoundingSphere()
+    return g
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [corners.flat().join(',')])
 
   useFrame((s) => {
     const o = opacity()
@@ -82,8 +105,7 @@ export function Monitor({ getScreen, opacity = () => 1, width, height, ...props 
   })
 
   return (
-    <mesh {...props} renderOrder={1}>
-      <planeGeometry args={[width, height]} />
+    <mesh geometry={geometry} renderOrder={1}>
       <meshBasicMaterial ref={mat} map={texture} transparent toneMapped={false} depthWrite={false} />
     </mesh>
   )

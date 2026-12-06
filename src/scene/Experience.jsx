@@ -14,7 +14,7 @@ import { director } from '../scroll'
 import { ui } from '../ui/store'
 import { content } from '../content'
 import { IGNITE } from './timeline'
-import { PLATE1, PLATE2, UMBRELLA, PLATE3, PLATE4, PLATE5, PLATE6, PLATE7, PLATE8, PLATE9, uvToWorld, screenRect } from './layout'
+import { PLATE1, PLATE2, UMBRELLA, PLATE3, PLATE4, PLATE5, PLATE6, PLATE7, PLATE8, PLATE9, uvToWorld, screenQuad } from './layout'
 
 const { smoothstep } = MathUtils
 const inCity = () => director.chapter === 'city'
@@ -105,7 +105,7 @@ export function Experience() {
 
       {/* chapter 4 — desk / projects */}
       <DepthPlate {...PLATE6} opacity={() => (isDesk() ? 1 : 0)} exposure={() => 0.95} />
-      <Monitor {...screenRect(PLATE6)} getScreen={deskScreen} opacity={() => (isDesk() ? 1 : 0)} />
+      <Monitor {...screenQuad(PLATE6)} getScreen={deskScreen} opacity={() => (isDesk() ? 1 : 0)} />
 
       {/* chapter 5 — still life / projects 03-04 */}
       <DepthPlate {...PLATE7} opacity={() => (director.chapter === 'still' ? 1 : 0)} exposure={() => 1.0} />
@@ -122,7 +122,7 @@ export function Experience() {
         light={() => lampLevel() * 0.8}
         flash={flashLevel}
       />
-      <Monitor {...screenRect(PLATE8)} getScreen={roomScreen} opacity={() => (isRoom() ? 1 : 0)} />
+      <Monitor {...screenQuad(PLATE8)} getScreen={roomScreen} opacity={() => (isRoom() ? 1 : 0)} />
       <Hotspots />
       <RoomDriver />
 

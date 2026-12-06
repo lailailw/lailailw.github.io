@@ -98,7 +98,8 @@ export const PLATE6 = {
   depthScale: 2,
   edge: 0.02, // monitor touches the right edge
   position: [300, 0, 0],
-  screen: { uv: [0.878, 0.2, 0.995, 0.56], depth: 0.3 }, // u0 v0 u1 v1, flat depth stamped in the depth map
+  // screen corners TL, TR, BR, BL (uv; the monitor is seen in perspective), flat depth stamped in the depth map
+  screen: { quad: [[0.871, 0.219], [0.995, 0.178], [0.995, 0.556], [0.871, 0.571]], depth: 0.3 },
 }
 
 // still life / projects 03-04: ashtray, bottles, monitor out of focus behind
@@ -119,7 +120,7 @@ export const PLATE8 = {
   aspect: 830 / 309,
   depthScale: 2,
   position: [400, 0, 0],
-  screen: { uv: [0.797, 0.125, 0.872, 0.35], depth: 0.3 },
+  screen: { quad: [[0.795, 0.152], [0.877, 0.106], [0.878, 0.339], [0.795, 0.368]], depth: 0.3 }, // TL TR BR BL
   lampUv: [0.725, 0.145],
   lampMask: [0.06, 0.03],
   // hotspot anchors: [u, v, depth 0..1]
@@ -144,9 +145,11 @@ export const PLATE9 = {
   position: [500, 0, 0],
 }
 
-/** world rect for a uv box on a plate (lift = depth * depthScale + 0.04) */
-export function screenRect(plate) {
-  const [u0, v0, u1, v1] = plate.screen.uv
-  const c = uvToWorld(plate, [(u0 + u1) / 2, (v0 + v1) / 2], plate.screen.depth * plate.depthScale + 0.04)
-  return { position: c, width: (u1 - u0) * plate.size * (plate.aspect || 1), height: (v1 - v0) * plate.size }
+/** world corners (TL, TR, BR, BL) of a plate's screen quad, plus its mean size (for the canvas aspect) */
+export function screenQuad(plate) {
+  const lift = plate.screen.depth * plate.depthScale + 0.04
+  const corners = plate.screen.quad.map((uv) => uvToWorld(plate, uv, lift))
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1])
+  const [tl, tr, br, bl] = corners
+  return { corners, width: (dist(tl, tr) + dist(bl, br)) / 2, height: (dist(tl, bl) + dist(tr, br)) / 2 }
 }
