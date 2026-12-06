@@ -93,15 +93,18 @@ d[ellipse(0.25, 0.78, 0.16, 0.13)] = 0.8        # ashtray
 d[ellipse(0.68, 0.78, 0.11, 0.08)] = 0.65       # phone
 save("shot07_depth.png", d, blur=12)
 
-# shot08: slumped in the chair. window far, desks + man mid, legs/shoes near
+# shot08 (hi-res room, 16:9 uv): window wall far, shelves + desks mid, man in the chair, legs/shoes nearest
 d = np.full((N, N), 0.05)
-d[(y > 0.28) & (y < 0.52)] = 0.3                # desks
-d[ellipse(0.42, 0.45, 0.13, 0.38)] = 0.5        # man
-d[ellipse(0.41, 0.12, 0.05, 0.1)] = 0.45        # head
-d[ellipse(0.7, 0.75, 0.25, 0.2)] = 0.75         # legs
-d[ellipse(0.83, 0.9, 0.12, 0.1)] = 0.9          # shoes
-d[ellipse(0.08, 0.85, 0.1, 0.25)] = 0.85        # bottles foreground left
-save("shot08_depth.png", d, blur=12, stamps=[(0.79, 0.1, 0.885, 0.375, 0.3)])
+d[(x < 0.25)] = 0.35                            # shelves + cabinet left
+d[ellipse(0.17, 0.39, 0.055, 0.09)] = 0.45      # speaker
+d[(x > 0.72) & (y > 0.2) & (y < 0.5)] = 0.3     # desk, monitor, bottles right
+d[(x > 0.24) & (x < 0.36) & (y > 0.36) & (y < 0.52)] = 0.28  # desk behind left
+d[ellipse(0.45, 0.48, 0.12, 0.3)] = 0.5         # man + chair
+d[ellipse(0.42, 0.24, 0.05, 0.09)] = 0.48       # head
+d[ellipse(0.6, 0.62, 0.22, 0.22)] = 0.65        # legs
+d[ellipse(0.75, 0.86, 0.15, 0.1)] = 0.85        # shoes
+d[(y > 0.82)] = np.maximum(d[(y > 0.82)], 0.55 + (y[(y > 0.82)] - 0.82) * 1.5)  # floor toward camera
+save("shot08_depth.png", d, blur=12, stamps=[(0.772, 0.24, 0.878, 0.425, 0.3)])
 
 # shot09: looking into the camera. face near, bokeh far
 d = np.full((N, N), 0.08)

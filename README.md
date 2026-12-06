@@ -45,7 +45,7 @@ npm run dev      # http://localhost:5173
 ## Swapping in real assets
 - **Plates:** shot 01 is the 1672×941 "Rainy Neo-Noir Umbrella Crossing" render; shots 02–03 are crops of the Cyber-Noir
   storyboard (`scripts/crop_storyboard.py`, cells 2 and 3).
-  Shots 04–09 are cropped at native size from "Noir Rain and Smoke_ Six Cinematic Moments.png" with
+  Shot 08 (room) is a 1672×941 hi-res render; shots 04–07 and 09 are cropped at native size from "Noir Rain and Smoke_ Six Cinematic Moments.png" with
   `python3 scripts/crop_grid.py <grid.png> public/plates shot04 shot05 shot06 shot07 shot08 shot09` (830×307 each).
   Any aspect works; set `aspect` on the plate in `layout.js` and re-measure its uv points.
   Camera moves frame plates by uv (`frame()` in `CameraRig.jsx`) and never leave the plate at any screen ratio;
