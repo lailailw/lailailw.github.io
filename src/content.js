@@ -70,7 +70,7 @@ export const content = {
       project: 'Insurance Agent App · iOS / Backend',
       points: [
         'Built and maintained the iOS agent app in Objective-C and CoreData.',
-        'Designed APIs and SQL for insurance modules, reporting and data housekeeping.',
+        'Built the backend in Grails on Oracle DB, deployed on JBoss: APIs and SQL for insurance modules, reporting and data housekeeping.',
         'Production support: traced app, API and database issues to root cause and shipped fixes.',
       ],
     },
@@ -135,7 +135,7 @@ export const content = {
       to: 0.48,
       name: 'Insurance Agent App',
       kind: 'iMocha · iOS / Backend',
-      stack: 'Objective-C · CoreData · SQL',
+      stack: 'Objective-C · CoreData · Grails · Oracle DB · JBoss',
       blurb: 'The field app agents use to quote, submit and track policies, plus the APIs behind it.',
       url: null,
       code: ['- (void)syncPolicies {', '  NSFetchRequest *req = [Policy fetchRequest];', '  [self.api upload:[ctx executeFetchRequest:req]];', '}', 'SELECT agent_id, COUNT(*) FROM policy GROUP BY 1;'],
