@@ -37,7 +37,8 @@ function makeCanopy() {
 }
 
 /** Procedural black umbrella: wet clearcoat canopy, ribs, droplets, drips off the rim. */
-export function Umbrella(props) {
+export function Umbrella({ visible = () => true, ...props }) {
+  const group = useRef()
   const canopy = useMemo(makeCanopy, [])
   const droplets = useRef()
   const drips = useRef()
@@ -90,6 +91,8 @@ export function Umbrella(props) {
 
   const tmp = useMemo(() => ({ m: new THREE.Matrix4(), p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3() }), [])
   useFrame((state) => {
+    group.current.visible = visible()
+    if (!group.current.visible) return
     const t = state.clock.elapsedTime
     dripData.forEach((d, i) => {
       const f = (t * d.speed + d.phase) % 1
@@ -108,18 +111,18 @@ export function Umbrella(props) {
   })
 
   return (
-    <group {...props}>
+    <group ref={group} {...props}>
       <mesh geometry={canopy}>
         <meshPhysicalMaterial
-          color="#06070a"
-          roughness={0.32}
+          color="#030405"
+          roughness={0.6}
           metalness={0}
-          clearcoat={1}
-          clearcoatRoughness={0.08}
-          sheen={0.4}
-          sheenColor="#3a4660"
+          clearcoat={0.7}
+          clearcoatRoughness={0.04}
+          sheen={0.25}
+          sheenColor="#2a3448"
           side={THREE.DoubleSide}
-          envMapIntensity={1.4}
+          envMapIntensity={0.45}
         />
       </mesh>
       {ribs.map((r, i) => (
@@ -145,7 +148,7 @@ export function Umbrella(props) {
       </mesh>
       <instancedMesh ref={droplets} args={[null, null, DROPLETS]}>
         <sphereGeometry args={[1, 10, 8]} />
-        <meshPhysicalMaterial color="#0d0f14" roughness={0.02} clearcoat={1} envMapIntensity={3} />
+        <meshPhysicalMaterial color="#3a4458" roughness={0.02} clearcoat={1} envMapIntensity={3} />
       </instancedMesh>
       <instancedMesh ref={drips} args={[null, null, DRIPS]} frustumCulled={false}>
         <sphereGeometry args={[1, 8, 8]} />

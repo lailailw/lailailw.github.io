@@ -10,29 +10,49 @@ export const uvToWorld = (plate, [u, v], lift = 0) => [
   plate.position[2] + lift,
 ]
 
-// ---------- chapter 1: city → umbrella → about ----------
+// ---------- chapter 1: city → overhead umbrella → under the brim → about ----------
+// Cyber-Noir panels 1-3. Plates sit one behind another along -z; the camera flies through them.
 export const PLATE1 = {
-  src: '/plates/shot01.jpg',
+  src: '/plates/shot01.jpg', // panel 1: wide street, him centre under the umbrella
   depth: '/plates/shot01_depth.png',
   size: 16,
   depthScale: 2,
   position: [0, 0, 0],
-  billboard: { position: [6.18, 3.68, 0.35] }, // billboard spans u 0.818-0.955, v 0.13-0.41
+  umbrellaUv: [0.515, 0.475], // painted canopy centre (push-in target)
 }
 
+// panel 2: overhead shot. Positioned so its painted umbrella lines up with panel 1's on screen.
+const P2_SIZE = 12
+const P2_UMBRELLA_UV = [0.5, 0.3]
+const P1_UMB = [(PLATE1.umbrellaUv[0] - 0.5) * PLATE1.size, (0.5 - PLATE1.umbrellaUv[1]) * PLATE1.size]
+export const PLATE2 = {
+  src: '/plates/shot02.jpg',
+  depth: '/plates/shot02_depth.png',
+  size: P2_SIZE,
+  depthScale: 1.5,
+  position: [P1_UMB[0] - (P2_UMBRELLA_UV[0] - 0.5) * P2_SIZE, P1_UMB[1] - (0.5 - P2_UMBRELLA_UV[1]) * P2_SIZE, -10],
+  umbrellaUv: P2_UMBRELLA_UV,
+}
+
+// live 3D umbrella laid over panel 2's painted one, seen from above (apex toward the camera,
+// tilted so the shaft drops down-screen toward his hand like in the painting)
 export const UMBRELLA = {
-  position: [0.29, -0.3, -3], // rim height = y; apex = y + height
-  radius: 2.4,
+  position: [P1_UMB[0], P1_UMB[1], PLATE2.position[2] + 0.6 * PLATE2.depthScale], // rim centre
+  rotation: [1.2, 0, 0],
+  radius: 2.4, // painted canopy is ~0.41 of the plate wide -> 0.41 * 12 / 2
   height: 0.9,
 }
 
+// where the camera ends after diving through the canopy; panel 3 is framed from here
+export const CITY_END = [P1_UMB[0] + 0.7, P1_UMB[1] - 0.3, -10.6]
+const FOCUS = [CITY_END[0], CITY_END[1] + 0.3, CITY_END[2] - 13]
 export const PLATE3 = {
-  src: '/plates/shot03.jpg', // Cyber-Noir panel 3 (face-on under umbrella)
+  src: '/plates/shot03.jpg', // panel 3: face-on under the umbrella
   depth: '/plates/shot03_depth.png',
   size: 22,
   depthScale: 3,
-  position: [-2.26, -0.4, -18], // puts his face left of frame, city bokeh right for text
-  focus: [0.29, -0.6, -18],
+  position: [FOCUS[0] - 2.55, FOCUS[1] + 0.2, FOCUS[2]], // his face left of frame, city bokeh right for text
+  focus: FOCUS,
 }
 
 // ---------- chapter 2: lighter ----------

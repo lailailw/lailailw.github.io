@@ -4,7 +4,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useTexture } from '@react-three/drei'
 import { scroll, director } from '../scroll'
 import { ui } from '../ui/store'
-import { PLATE1, UMBRELLA, PLATE3, PLATE4, PLATE5, PLATE6, PLATE8, uvToWorld } from './layout'
+import { PLATE1, UMBRELLA, CITY_END, PLATE3, PLATE4, PLATE5, PLATE6, PLATE8, uvToWorld } from './layout'
 import { CUTS, CITY, ROOM_INTERACTIVE, chapterAt, localIn, veilAt } from './timeline'
 
 const { damp, smoothstep, lerp } = THREE.MathUtils
@@ -19,7 +19,7 @@ function coverDistance(size, plateAspect, viewAspect, fovDeg) {
 
 /**
  * Scroll-driven camera, one move per chapter.
- * city:    hero → push into the umbrella → over the canopy → under the brim → his face
+ * city:    panel 1 wide → push in → overhead (panel 2) → dive through the canopy → his face (panel 3)
  * lighter: slow dolly toward the flame
  * exhale:  drift up with the smoke
  * desk:    push toward the monitor
@@ -34,23 +34,22 @@ export function CameraRig() {
   const city = useMemo(() => {
     const cover = coverDistance(PLATE1.size, plateAspect, aspect, camera.fov) * 0.92
     const [ux, uy, uz] = UMBRELLA.position
-    const apexY = uy + UMBRELLA.height
-    const rimFront = uz - UMBRELLA.radius
+    const [ex, ey, ez] = CITY_END
     const [fx, fy, fz] = PLATE3.focus
     const pos = new THREE.CatmullRomCurve3(
       [
-        V(0, 1.0, cover),
-        V(ux * 0.6, 0.7, cover * 0.45),
-        V(ux, apexY + 0.9, 1.2),
-        V(ux, apexY + 1.0, uz + 0.6),
-        V(ux, uy - 0.7, rimFront - 0.5),
-        V(ux, uy - 0.6, rimFront + 0.45),
+        V(0, 1.0, cover), // panel 1 wide
+        V(ux * 0.7, 0.6, cover * 0.45), // push toward him
+        V(ux, uy + 0.3, 1.0), // dissolve into the overhead shot
+        V(ux + 0.5, uy + 0.5, uz + 3.9), // hover over the wet canopy
+        V(ex, uy + 0.2, uz + 0.2), // dive through the fabric, beside the shaft
+        V(ex, ey, ez), // under the brim
       ],
       false,
       'centripetal',
     )
     const tgt = new THREE.CatmullRomCurve3(
-      [V(0, 1.0, 0), V(ux, 0.3, 0), V(ux, apexY, uz), V(ux, uy, uz - 1.5), V(fx, fy, fz), V(fx, fy, fz)],
+      [V(0, 1.0, 0), V(ux, uy, 0), V(ux, uy, uz), V(ux, uy + 0.3, uz + 0.8), V(fx, fy, fz), V(fx, fy, fz)],
       false,
       'centripetal',
     )

@@ -4,7 +4,7 @@ Scroll-driven short film built with React Three Fiber.
 
 | Chapter | Shot | Scroll | Content |
 |---|---|---|---|
-| City | 01 → 02 (live 3D umbrella) → 03 | 0 – 0.27 | Hero, captions, About |
+| City | Cyber-Noir 01 → 02 overhead (live 3D umbrella over the painted one, camera dives through it) → 03 | 0 – 0.27 | Hero, captions, About |
 | Lighter | 04 | 0.27 – 0.42 | Flame ignites → Experience 01 |
 | Exhale | 05 | 0.42 – 0.64 | Live smoke → Experience 02–04 → résumé download |
 | Desk | 06 | 0.64 – 0.85 | Live monitor types each project → Selected work |
@@ -29,11 +29,11 @@ npm run dev      # http://localhost:5173
 | What | File |
 |---|---|
 | All text (name, captions, about) | `src/content.js` |
-| World layout (plate sizes and positions, billboard, umbrella) | `src/scene/layout.js` |
+| World layout (plate sizes and positions, umbrella alignment) | `src/scene/layout.js` |
 | Chapter cuts / ignition timing | `src/scene/timeline.js` |
 | Camera path per chapter | `src/scene/CameraRig.jsx` |
 | 2.5D plate shader | `src/scene/DepthPlate.jsx` |
-| Rain / umbrella / billboard | `src/scene/Rain.jsx`, `Umbrella.jsx`, `Billboard.jsx` |
+| Rain / umbrella | `src/scene/Rain.jsx`, `Umbrella.jsx` |
 | Lighter flame + sparks / smoke | `src/scene/Flame.jsx`, `Smoke.jsx` |
 | Live monitor screens | `src/scene/Monitor.jsx` |
 | AFK room (hotspots, lightning, auto music) | `src/scene/Room.jsx`, `src/ui/store.js` |
@@ -42,7 +42,7 @@ npm run dev      # http://localhost:5173
 
 ## Swapping in real assets
 - **Plates:** replace `public/plates/shotNN.jpg` with hi-res renders. Any aspect works (16:9 recommended); width follows the image.
-  Re-measure the billboard and focus coordinates in `layout.js` if the framing changes.
+  Re-measure `umbrellaUv` (panels 1 and 2) and focus coordinates in `layout.js` if the framing changes.
   Regenerate the placeholders with `python3 scripts/crop_storyboard.py <storyboard.png> public/plates [cell] [name]`
   (shot03 comes from cell 3 of the Cyber-Noir storyboard).
 - **Shot 04:** the flame painted into the photo is masked out at `flameUv` and replaced by the live flame at `flameBaseUv`.

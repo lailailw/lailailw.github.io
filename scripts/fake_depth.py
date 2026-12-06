@@ -23,13 +23,21 @@ def save(name, d, blur=12, stamps=()):
         a[int(v0 * N):int(v1 * N), int(u0 * N):int(u1 * N)] = int(val * 255)
     Image.fromarray(a).save(out / name)
 
-# shot01: wide street. ground rises toward viewer, man mid-depth, crowd at edges near
+# shot01 (Cyber-Noir panel 1): wide street. ground rises toward viewer, man mid-depth, crowd at edges near
 d = np.where(y > 0.55, 0.15 + (y - 0.55) / 0.45 * 0.6, 0.08)
-d[ellipse(0.52, 0.66, 0.07, 0.22)] = 0.5
-d[ellipse(0.52, 0.49, 0.10, 0.03)] = 0.5
-edge = ((x < 0.2) | (x > 0.82)) & (y > 0.52)
+d[ellipse(0.51, 0.66, 0.07, 0.21)] = 0.5        # man
+d[ellipse(0.515, 0.475, 0.1, 0.04)] = 0.5       # umbrella
+edge = ((x < 0.24) | (x > 0.82)) & (y > 0.46)
 d[edge] = 0.85
 save("shot01_depth.png", d)
+
+# shot02 (Cyber-Noir panel 2): overhead. wet ground far, man rising toward camera, canopy nearest
+d = 0.05 + y * 0.1
+d[ellipse(0.53, 0.55, 0.12, 0.17)] = 0.35       # coat / shoulders
+d[ellipse(0.5, 0.3, 0.21, 0.13)] = 0.6          # canopy
+d[ellipse(0.06, 0.55, 0.12, 0.3)] = 0.75        # passer-by left (near, blurred)
+d[ellipse(0.92, 0.8, 0.16, 0.25)] = 0.75        # passer-by right
+save("shot02_depth.png", d, blur=14)
 
 # shot03 (Cyber-Noir panel 3): face-on under umbrella
 d = np.full((N, N), 0.08)

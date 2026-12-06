@@ -5,7 +5,6 @@ import { CameraRig } from './CameraRig'
 import { DepthPlate } from './DepthPlate'
 import { Umbrella } from './Umbrella'
 import { Rain } from './Rain'
-import { Billboard } from './Billboard'
 import { Flame } from './Flame'
 import { Smoke } from './Smoke'
 import { Veil } from './Veil'
@@ -15,12 +14,16 @@ import { director } from '../scroll'
 import { ui } from '../ui/store'
 import { content } from '../content'
 import { IGNITE } from './timeline'
-import { PLATE1, UMBRELLA, PLATE3, PLATE4, PLATE5, PLATE6, PLATE8, uvToWorld, screenRect } from './layout'
+import { PLATE1, PLATE2, UMBRELLA, PLATE3, PLATE4, PLATE5, PLATE6, PLATE8, uvToWorld, screenRect } from './layout'
 
 const { smoothstep } = MathUtils
 const inCity = () => director.chapter === 'city'
-const plate1Opacity = () => (inCity() ? smoothstep(director.camZ, 1.6, 3.4) : 0)
-const plate3Opacity = () => (inCity() ? smoothstep(director.t, 0.55, 0.8) : 0)
+// camera z drives the city dissolves: panel 1 → panel 2 (overhead) → black inside the canopy → panel 3
+const plate1Opacity = () => (inCity() ? smoothstep(director.camZ, 1.8, 4.2) : 0)
+const plate2Opacity = () => (inCity() ? (1 - smoothstep(director.camZ, 1.8, 4.2)) * smoothstep(director.camZ, -7.8, -6.2) : 0)
+const plate3Opacity = () => (inCity() ? 1 - smoothstep(director.camZ, -9.6, -8.4) : 0)
+// hide the umbrella once the camera is under the brim (its drips would fall across the lens)
+const umbrellaVisible = () => inCity() && director.camZ > -10.1 && director.camZ < 3.4
 
 // lighter: catches at IGNITE (lighter-local), flickers on
 const flameLevel = () => (director.chapter === 'lighter' ? smoothstep(director.local, IGNITE - 0.02, IGNITE + 0.06) : 0)
@@ -76,8 +79,8 @@ export function Experience() {
 
       {/* chapter 1 — city */}
       <DepthPlate {...PLATE1} opacity={plate1Opacity} />
-      <Billboard position={PLATE1.billboard.position} opacity={plate1Opacity} />
-      <Umbrella position={UMBRELLA.position} />
+      <DepthPlate {...PLATE2} opacity={plate2Opacity} />
+      <Umbrella position={UMBRELLA.position} rotation={UMBRELLA.rotation} visible={umbrellaVisible} />
       <DepthPlate {...PLATE3} opacity={plate3Opacity} />
 
       {/* chapter 2 — lighter */}
