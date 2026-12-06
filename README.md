@@ -49,7 +49,7 @@ npm run dev      # http://localhost:5173
   Re-measure both in `layout.js` for the new render.
 - **Depth maps:** `public/plates/shotNN_depth.png` (white = near). The current ones are hand-made blobs from
   `scripts/fake_depth.py`. Replace them with Depth Anything V2 output for real parallax.
-- **Songs:** `public/audio/song1-3.mp3` + covers (copied from the previous site). Edit the list in `content.js`.
+- **Songs:** `public/audio/song1-3.mp3` + `song1-3.jpg` covers (extracted from the MP3s' embedded artwork). Edit the list in `content.js`.
 - **Projects:** `content.projects` — `url: null` shows "Private · NDA", `'#'` shows "Demo link coming soon".
   `code` lines are what the monitor types.
 - **Monitors / hotspots:** screen rects and hotspot anchors are uv points in `layout.js` (`PLATE6`, `PLATE8`);

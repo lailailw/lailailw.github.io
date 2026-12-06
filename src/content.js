@@ -10,11 +10,11 @@ export const content = {
     { label: 'LinkedIn', value: 'linkedin.com/in/liang-wei-lai', href: 'https://www.linkedin.com/in/liang-wei-lai-4b2444116/' },
   ],
 
-  // AI songs (from the previous site). Played in the AFK room; Sound toggle works anywhere.
+  // AI songs. Played in the AFK room; Sound toggle works anywhere.
   songs: [
-    { title: '下一次见面', src: '/audio/song1.mp3', cover: '/audio/song1.webp' },
-    { title: 'Buddy', src: '/audio/song2.mp3', cover: '/audio/song2.webp' },
-    { title: '说了晚安', src: '/audio/song3.mp3', cover: '/audio/song3.webp' },
+    { title: 'Black in the Smoke', src: '/audio/song1.mp3', cover: '/audio/song1.jpg' },
+    { title: 'Midnight Pulse', src: '/audio/song2.mp3', cover: '/audio/song2.jpg' },
+    { title: 'Midnight Pulse (Remix)', src: '/audio/song3.mp3', cover: '/audio/song3.jpg' },
   ],
 
   // ---------- city ----------
