@@ -5,6 +5,7 @@ import { g, gLen } from '../scene/timeline'
 import { audio } from './audio'
 import { ui, setUI, subscribeUI, uiVersion } from './store'
 import { useLineTimeout } from '../scene/Room'
+import { Neon } from './Neon'
 
 const fade = (p, from, to, edge = 0.03) =>
   Math.min(Math.max((p - from) / edge, 0), 1) * Math.min(Math.max((to - p) / edge, 0), 1)
@@ -91,10 +92,10 @@ export function Overlay({ entered }) {
         {/* city */}
         <section className="hero" {...win(content.hero, 0.07)}>
           <p className="hero__kicker">{content.location}</p>
-          <h1 className="hero__name">{content.name}</h1>
-          <p className="hero__role">{content.role}</p>
-          <p className="hero__scroll">scroll ↓</p>
+          <Neon as="h1" className="hero__name" text={content.name} on={entered} />
+          <Neon as="p" className="hero__role neon--cold" text={content.role} on={entered} intensity={0.5} />
         </section>
+        <p className="scroll-hint" {...win(content.hero, 0.07)}>scroll ↓</p>
         {content.captions.map((c) => (
           <p key={c.text} className="caption" {...win(c)}>
             {c.text}
