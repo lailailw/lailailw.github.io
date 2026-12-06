@@ -4,11 +4,10 @@
   --serif: 'Cormorant Garamond', Georgia, serif;
   --sans: 'Inter', system-ui, sans-serif;
   --neon-font: 'Tilt Neon', 'Inter', system-ui, sans-serif;
-  /* neon sign: tube core is near-white (readable), the colour lives in the glow */
-  --neon: #ff2d55;
-  --neon-core: #ffe4ea;
-  --neon-cold: #7fd8ff;
-  --neon-cold-core: #e6f7ff;
+  /* neon sign: white tube, black outline, white glow */
+  --neon-fill: #ffffff;
+  --neon-edge: #000000;
+  --neon-glow: rgba(235, 242, 255, 0.85);
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { background: #030406; color: var(--ink); font-family: var(--sans); }
@@ -49,18 +48,16 @@ body { min-height: 100vh; }
 }
 
 .neon__c {
-  color: var(--neon-core);
-  text-shadow: 0 0 0.04em #fff, 0 0 0.12em var(--neon), 0 0 0.3em var(--neon), 0 0 0.7em var(--neon), 0 0 1.4em rgba(255, 45, 85, 0.45);
+  color: var(--neon-fill);
+  -webkit-text-stroke: 0.045em var(--neon-edge);
+  paint-order: stroke fill; /* outline sits behind the fill, so letters keep their weight */
+  text-shadow: 0 0 0.1em var(--neon-glow), 0 0 0.3em var(--neon-glow), 0 0 0.7em rgba(220, 232, 255, 0.45), 0 0 1.4em rgba(200, 215, 255, 0.25);
 }
 .neon__c.is-off {
-  /* unlit glass tube: dim, no glow, still faintly legible */
-  color: rgba(120, 60, 72, 0.55); text-shadow: none;
+  /* unlit tube: grey glass, outline stays, no glow */
+  color: rgba(150, 156, 168, 0.55); text-shadow: none;
 }
-.neon--cold .neon__c {
-  color: var(--neon-cold-core);
-  text-shadow: 0 0 0.05em #fff, 0 0 0.2em var(--neon-cold), 0 0 0.5em var(--neon-cold), 0 0 1.1em rgba(127, 216, 255, 0.4);
-}
-.neon--cold .neon__c.is-off { color: rgba(70, 100, 120, 0.5); text-shadow: none; }
+.hero__role .neon__c { -webkit-text-stroke-width: 0.06em; }
 @keyframes bob { 50% { transform: translateY(6px); } }
 
 .caption {

@@ -93,7 +93,7 @@ export function Overlay({ entered }) {
         <section className="hero" {...win(content.hero, 0.07)}>
           <p className="hero__kicker">{content.location}</p>
           <Neon as="h1" className="hero__name" text={content.name} on={entered} />
-          <Neon as="p" className="hero__role neon--cold" text={content.role} on={entered} intensity={0.5} />
+          <Neon as="p" className="hero__role" text={content.role} on={entered} intensity={0.5} />
         </section>
         <p className="scroll-hint" {...win(content.hero, 0.07)}>scroll ↓</p>
         {content.captions.map((c) => (
