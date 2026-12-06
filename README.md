@@ -4,11 +4,12 @@ Scroll-driven short film built with React Three Fiber.
 
 | Chapter | Shot | Scroll | Content |
 |---|---|---|---|
-| City | Cyber-Noir 01 → 02 overhead (live 3D umbrella over the painted one, camera dives through it) → 03 | 0 – 0.27 | Hero, captions, About |
-| Lighter | 04 | 0.27 – 0.42 | Flame ignites → Experience 01 |
-| Exhale | 05 | 0.42 – 0.64 | Live smoke → Experience 02–04 → résumé download |
-| Desk | 06 | 0.64 – 0.85 | Live monitor types each project → Selected work |
-| Room | 08 | 0.85 – 1.0 | AFK space: hotspots, playlist, lightning, idle drift |
+| City | Cyber-Noir 01 → 02 overhead (live 3D umbrella over the painted one, camera dives through it) → 03 | 0 – 0.25 | Hero, captions, About |
+| Lighter | 04 | 0.25 – 0.38 | Flame ignites → Experience 01 |
+| Exhale | 05 | 0.38 – 0.62 | Live smoke, camera pulls back to the full frame → Experience 02–04 → résumé download |
+| Desk | 06 | 0.62 – 0.76 | Live monitor types each project → Selected work 01–02 |
+| Still life | 07 | 0.76 – 0.88 | Slide along the table → Selected work 03–04 |
+| Room | 08 | 0.88 – 1.0 | AFK space: hotspots, playlist, lightning, idle drift |
 | Contact (outro) | 09 | off the scroll path | Contact (nav or desk hotspot) cuts behind smoke to him looking into the camera; Esc / back returns |
 
 Chapter slices live in `src/scene/timeline.js`; every text window in `src/content.js` is chapter-local (0..1),
@@ -42,20 +43,21 @@ npm run dev      # http://localhost:5173
 | Post FX (bloom, grain, vignette) | `src/scene/Experience.jsx` |
 
 ## Swapping in real assets
-- **Plates:** replace `public/plates/shotNN.jpg` with hi-res renders. Any aspect works (16:9 recommended); width follows the image.
-  Re-measure `umbrellaUv` (panels 1 and 2) and focus coordinates in `layout.js` if the framing changes.
-  Regenerate the placeholders with `python3 scripts/crop_storyboard.py <storyboard.png> public/plates [cell] [name]`
-  (shot03 comes from cell 3 of the Cyber-Noir storyboard).
-- **Shot 04:** the flame painted into the photo is masked out at `flameUv` and replaced by the live flame at `flameBaseUv`.
-  Re-measure both in `layout.js` for the new render.
+- **Plates:** shots 01–03 are crops of the storyboards (`scripts/crop_storyboard.py`, shot03 = Cyber-Noir cell 3).
+  Shots 04–09 are cropped at native size from "Noir Rain and Smoke_ Six Cinematic Moments.png" with
+  `python3 scripts/crop_grid.py <grid.png> public/plates shot04 shot05 shot06 shot07 shot08 shot09` (830×307 each).
+  Any aspect works; set `aspect` on the plate in `layout.js` and re-measure its uv points.
+  Camera moves frame plates by uv (`frame()` in `CameraRig.jsx`) and never leave the plate at any screen ratio;
+  exhale and contact may pull back past the plate height (soft letterbox via the plate's `edge` falloff).
+- **Shot 04:** the flame painted into the photo is masked out at `flameUv` (radii `flameMask`) and replaced by the live
+  flame at `flameBaseUv`.
 - **Depth maps:** `public/plates/shotNN_depth.png` (white = near). The current ones are hand-made blobs from
   `scripts/fake_depth.py`. Replace them with Depth Anything V2 output for real parallax.
-- **Wide plates:** shots 03 and 09 are square panels widened with soft bokeh (`*_wide.jpg`, `shot09_wide2.jpg`) by
-  `scripts/extend_plate.py`, so the camera can pull back and leave dark space for text. A real 16:9 render replaces them;
-  then re-check the face positions (`P3_FACE`, `C_FACE`) in `layout.js`.
+- **Wide plate 03:** the square panel is widened with soft bokeh (`shot03_wide.jpg`, `scripts/extend_plate.py`) so the
+  camera can pull back and leave dark space for About. A real 16:9 render replaces it; then re-check `P3_FACE` in `layout.js`.
 - **Songs:** `public/audio/song1-3.mp3` + `song1-3.jpg` covers (extracted from the MP3s' embedded artwork). Edit the list in `content.js`.
 - **Projects:** `content.projects` — `url: null` shows "Private · NDA", `'#'` shows "Demo link coming soon".
   `code` lines are what the monitor types.
-- **Monitors / hotspots:** screen rects and hotspot anchors are uv points in `layout.js` (`PLATE6`, `PLATE8`);
+- **Monitors / hotspots:** screen rects and hotspot anchors are uv points in `layout.js` (`PLATE6`, `PLATE8`, lamp mask `lampMask`);
   the screen's flat depth is stamped into the depth map by `scripts/fake_depth.py`.
 - **Resume:** `public/resume.pdf`. Experience copy in `content.js` is condensed from it.

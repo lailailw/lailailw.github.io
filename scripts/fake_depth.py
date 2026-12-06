@@ -47,46 +47,61 @@ d[ellipse(0.52, 1.02, 0.55, 0.36)] = 0.9    # shoulders / coat
 d[ellipse(0.27, 0.75, 0.035, 0.45)] = 0.85  # shaft + hand
 save("shot03_depth.png", d, blur=16)
 
-# shot04: lighter close-up. hand + lighter nearest, face mid, room far
+# ---- shots 04-09: "Noir Rain and Smoke" panels (~2.7:1). Depth maps stay square: they are
+# sampled by uv, so every coordinate below is in uv (0..1 across the wide frame). ----
+
+# shot04: lighter close-up. hand + lighter nearest, face mid, sofa/room far
 d = np.full((N, N), 0.1)
-d[ellipse(0.5, 0.3, 0.22, 0.28)] = 0.45     # face (soft focus)
-d[ellipse(0.2, 0.75, 0.3, 0.35)] = 0.55     # arm / coat
-d[ellipse(0.52, 0.72, 0.26, 0.3)] = 0.9     # hand
-d[ellipse(0.66, 0.5, 0.07, 0.08)] = 0.95    # lighter
-save("shot04_depth.png", d, blur=14)
+d[ellipse(0.75, 0.62, 0.3, 0.3)] = 0.3          # sofa right
+d[ellipse(0.47, 0.3, 0.12, 0.3)] = 0.45         # face (soft focus)
+d[ellipse(0.3, 0.78, 0.3, 0.3)] = 0.5           # arm / coat
+d[ellipse(0.53, 0.8, 0.1, 0.32)] = 0.9          # hand
+d[ellipse(0.585, 0.6, 0.035, 0.08)] = 0.95      # lighter
+save("shot04_depth.png", d, blur=12)
 
-# shot05: head tilted back exhaling. face/neck near, smoke mid, background far
+# shot05: head tilted back exhaling. face near, smoke mid, rain bokeh far
 d = np.full((N, N), 0.08)
-d[ellipse(0.3, 0.2, 0.3, 0.22)] = 0.35      # smoke
-d[ellipse(0.62, 0.45, 0.32, 0.38)] = 0.8    # head
-d[ellipse(0.5, 0.8, 0.22, 0.3)] = 0.75      # neck
-d[ellipse(0.6, 1.05, 0.6, 0.25)] = 0.9      # shoulders
-save("shot05_depth.png", d, blur=16)
-# shot06: drinking at the desk. bottles/glasses nearest, man mid, window far
-d = np.full((N, N), 0.08)
-d[(x > 0.68) & (y > 0.5) & (y < 0.72)] = 0.45   # desk right
-d[ellipse(0.45, 0.62, 0.28, 0.36)] = 0.6        # body
-d[ellipse(0.37, 0.33, 0.13, 0.13)] = 0.6        # head
-d[ellipse(0.5, 0.33, 0.06, 0.06)] = 0.66        # glass at mouth
-d[y > 0.82] = 0.9                               # table edge
-d[(x < 0.18) & (y > 0.3)] = 0.95                # bottles left
-d[(x > 0.18) & (x < 0.47) & (y > 0.6) & (y < 0.88)] = 0.9  # glasses
-save("shot06_depth.png", d, blur=14, stamps=[(0.82, 0.23, 1.0, 0.47, 0.3)])
+d[ellipse(0.22, 0.25, 0.15, 0.3)] = 0.35        # smoke
+d[ellipse(0.68, 0.5, 0.15, 0.5)] = 0.65         # hair / back of head
+d[ellipse(0.53, 0.45, 0.2, 0.5)] = 0.8          # face
+d[ellipse(0.45, 0.92, 0.12, 0.2)] = 0.75        # neck
+save("shot05_depth.png", d, blur=14)
 
-# shot08: slumped in the chair. window far, man mid, legs/floor near
+# shot06: drinking at the desk. window far, man mid, bottles/table near
 d = np.full((N, N), 0.05)
-d[(x < 0.2) & (y > 0.35) & (y < 0.85)] = 0.5    # left desk + bottles
-d[(x > 0.5) & (y > 0.4) & (y < 0.5)] = 0.35     # right desk
-d[ellipse(0.42, 0.52, 0.2, 0.32)] = 0.55        # man
-d[ellipse(0.75, 0.75, 0.25, 0.2)] = 0.75        # legs
-d[y > 0.78] = np.maximum(d[y > 0.78], 0.4 + (y[y > 0.78] - 0.78) * 2.0)  # floor toward camera
-d[ellipse(0.86, 0.88, 0.1, 0.07)] = 0.85        # shoes
-save("shot08_depth.png", d, blur=14, stamps=[(0.86, 0.26, 0.995, 0.4, 0.3)])
-# shot09: looking into the camera. face near, bokeh far, blurred bottle in the foreground left
+d[(x < 0.35) & (y > 0.38)] = 0.6                # bottles + desk left
+d[(x > 0.74) & (y > 0.55) & (y < 0.8)] = 0.45   # desk right
+d[ellipse(0.8, 0.25, 0.04, 0.06)] = 0.35        # lamp
+d[ellipse(0.38, 0.6, 0.06, 0.25)] = 0.45        # chair back
+d[ellipse(0.53, 0.62, 0.2, 0.45)] = 0.55        # body
+d[ellipse(0.51, 0.27, 0.06, 0.16)] = 0.55       # head
+d[ellipse(0.6, 0.25, 0.06, 0.08)] = 0.6         # bottle at the mouth
+d[y > 0.86] = 0.85                              # table edge
+save("shot06_depth.png", d, blur=12, stamps=[(0.875, 0.19, 1.0, 0.57, 0.3)])
+
+# shot07: still life. bottles + ashtray near, monitor bokeh far
+d = np.full((N, N), 0.1)
+d[y > 0.6] = 0.35 + (y[y > 0.6] - 0.6) * 1.2    # table rising toward camera
+d[ellipse(0.41, 0.48, 0.05, 0.22)] = 0.6        # can
+d[(x < 0.26) & (y < 0.8)] = 0.85                # bottles left
+d[ellipse(0.25, 0.78, 0.16, 0.13)] = 0.8        # ashtray
+d[ellipse(0.68, 0.78, 0.11, 0.08)] = 0.65       # phone
+save("shot07_depth.png", d, blur=12)
+
+# shot08: slumped in the chair. window far, desks + man mid, legs/shoes near
+d = np.full((N, N), 0.05)
+d[(y > 0.28) & (y < 0.52)] = 0.3                # desks
+d[ellipse(0.42, 0.45, 0.13, 0.38)] = 0.5        # man
+d[ellipse(0.41, 0.12, 0.05, 0.1)] = 0.45        # head
+d[ellipse(0.7, 0.75, 0.25, 0.2)] = 0.75         # legs
+d[ellipse(0.83, 0.9, 0.12, 0.1)] = 0.9          # shoes
+d[ellipse(0.08, 0.85, 0.1, 0.25)] = 0.85        # bottles foreground left
+save("shot08_depth.png", d, blur=12, stamps=[(0.795, 0.12, 0.875, 0.355, 0.3)])
+
+# shot09: looking into the camera. face near, bokeh far
 d = np.full((N, N), 0.08)
-d[ellipse(0.5, 0.3, 0.38, 0.3)] = 0.7          # hair
-d[ellipse(0.53, 0.47, 0.22, 0.27)] = 0.85       # face
-d[ellipse(0.62, 1.0, 0.5, 0.3)] = 0.8           # shoulders
-d[ellipse(0.18, 0.85, 0.15, 0.3)] = 0.6         # bottle (out of focus)
-save("shot09_depth.png", d, blur=16)
+d[ellipse(0.55, 0.3, 0.25, 0.4)] = 0.7          # hair
+d[ellipse(0.55, 0.62, 0.15, 0.4)] = 0.85        # face
+d[ellipse(0.6, 1.02, 0.35, 0.15)] = 0.8         # shoulders
+save("shot09_depth.png", d, blur=14)
 print("ok")

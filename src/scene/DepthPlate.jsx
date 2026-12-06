@@ -23,16 +23,18 @@ const fragmentShader = /* glsl */ `
   uniform float uExposure;
   uniform float uLight;       // 0..1 practical light level (lighter flame, desk lamp)
   uniform vec2 uLightUv;
+  uniform vec2 uMask;         // painted-light mask radii, in plate-height units
+  uniform float uAspect;
   uniform vec3 uLightColor;
   uniform float uMaskPainted; // 1 = hide the light source painted into the photo
   uniform float uFlash;       // lightning: lifts the bright window area most
   varying vec2 vUv;
   void main() {
     vec4 c = texture2D(uMap, vUv);
-    vec2 dl = (vUv - uLightUv) * vec2(1.0, 0.4);
-    float dist = length(dl);
+    vec2 d0 = (vUv - uLightUv) * vec2(uAspect, 1.0); // plate-height units, so wide plates stay round
+    float dist = length(d0 * vec2(1.0, 0.4));
     // hide the light baked into the photo; the live 3D light replaces it
-    float painted = 1.0 - smoothstep(0.035, 0.085, dist);
+    float painted = 1.0 - smoothstep(1.0, 1.6, length(d0 / uMask));
     c.rgb *= 1.0 - painted * uMaskPainted;
     // warm falloff lighting the scene around the source
     float glow = exp(-dist * 6.0) * uLight;
@@ -51,6 +53,7 @@ const fragmentShader = /* glsl */ `
  * Height = size; width follows the image aspect (works for square or 16:9 plates).
  * opacity / exposure / light / flash: functions read every frame.
  * maskPainted: true, or a function (0..1) to dim the light painted into the photo (e.g. lamp switched off).
+ * lightMask: [rx, ry] radii of that mask in plate-height units.
  */
 export function DepthPlate({
   src,
@@ -65,6 +68,7 @@ export function DepthPlate({
   lightUv,
   lightColor = '#ffb46b',
   maskPainted = false,
+  lightMask = [0.035, 0.0875],
   position,
   rotation,
 }) {
@@ -87,9 +91,11 @@ export function DepthPlate({
       uLightUv: { value: new THREE.Vector2(lightUv ? lightUv[0] : 0.5, lightUv ? 1 - lightUv[1] : 0.5) },
       uLightColor: { value: new THREE.Color(lightColor) },
       uMaskPainted: { value: maskPainted === true ? 1 : 0 },
+      uMask: { value: new THREE.Vector2(lightMask[0], lightMask[1]) },
+      uAspect: { value: aspect },
       uFlash: { value: 0 },
     }),
-    [map, depthMap, depthScale, edge, lightUv, lightColor, maskPainted],
+    [map, depthMap, depthScale, edge, lightUv, lightColor, maskPainted, lightMask, aspect],
   )
 
   useFrame(() => {

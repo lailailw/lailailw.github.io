@@ -101,12 +101,15 @@ export const content = {
 
   // ---------- desk: projects ----------
   // TODO(user): replace links / blurbs with your real demos. url: null = private (shown as "Private · NDA").
-  projectsLabel: { ch: 'desk', from: 0.05, to: 0.84 },
+  projectsLabels: [
+    { ch: 'desk', from: 0.05, to: 0.86 },
+    { ch: 'still', from: 0.06, to: 0.84 },
+  ],
   projects: [
     {
       ch: 'desk',
-      from: 0.06,
-      to: 0.25,
+      from: 0.08,
+      to: 0.48,
       name: 'WorkSight',
       kind: 'Great AI Hackathon 2025',
       stack: 'AI · Web',
@@ -116,8 +119,8 @@ export const content = {
     },
     {
       ch: 'desk',
-      from: 0.255,
-      to: 0.445,
+      from: 0.5,
+      to: 0.84,
       name: 'Wallet Super-App',
       kind: 'Soft Space · Android / iOS',
       stack: 'Kotlin · Swift · MVVM',
@@ -126,9 +129,9 @@ export const content = {
       code: ['class PayViewModel(', '  private val repo: WalletRepo', ') : ViewModel() {', '  val state = repo.balance().stateIn(scope)', '  fun pay(qr: Qr) = launch { repo.pay(qr) }', '}'],
     },
     {
-      ch: 'desk',
-      from: 0.45,
-      to: 0.64,
+      ch: 'still',
+      from: 0.1,
+      to: 0.48,
       name: 'Insurance Agent App',
       kind: 'iMocha · iOS / Backend',
       stack: 'Objective-C · CoreData · SQL',
@@ -137,9 +140,9 @@ export const content = {
       code: ['- (void)syncPolicies {', '  NSFetchRequest *req = [Policy fetchRequest];', '  [self.api upload:[ctx executeFetchRequest:req]];', '}', 'SELECT agent_id, COUNT(*) FROM policy GROUP BY 1;'],
     },
     {
-      ch: 'desk',
-      from: 0.645,
-      to: 0.835,
+      ch: 'still',
+      from: 0.5,
+      to: 0.82,
       name: 'Comic-Panel Portfolio',
       kind: 'Personal · Web',
       stack: 'GSAP · Lenis · HTML/CSS',

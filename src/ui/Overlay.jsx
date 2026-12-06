@@ -144,7 +144,9 @@ export function Overlay({ entered }) {
         </section>
 
         {/* desk: projects */}
-        <p className="xp-label" {...win(content.projectsLabel, 0.03)}>Selected work</p>
+        {content.projectsLabels.map((l) => (
+          <p key={l.ch} className="xp-label" {...win(l, 0.03)}>Selected work</p>
+        ))}
         {content.projects.map((pr, i) => (
           <article key={pr.name} className="xp project" {...win(pr)} data-blur="1">
             <p className="xp__index">

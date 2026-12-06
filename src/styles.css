@@ -15,7 +15,7 @@ html.locked, html.locked body { overflow: hidden; }
 body { min-height: 100vh; }
 
 .canvas-wrap { position: fixed; inset: 0; z-index: 0; }
-.scroll-spacer { height: 2600vh; }
+.scroll-spacer { height: 2900vh; }
 
 /* ---------- overlay ---------- */
 .overlay { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 2s ease 0.4s; }

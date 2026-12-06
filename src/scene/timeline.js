@@ -2,11 +2,12 @@
 // content windows are written chapter-local (0..1) and mapped here.
 // Chapter cuts happen under the smoke veil.
 export const CHAPTERS = [
-  { id: 'city', from: 0, to: 0.27 }, //    shots 01-03: hero, umbrella, about
-  { id: 'lighter', from: 0.27, to: 0.42 }, // shot 04: flame → experience 01
-  { id: 'exhale', from: 0.42, to: 0.68 }, //  shot 05: smoke → experience 02-04, résumé
-  { id: 'desk', from: 0.68, to: 0.87 }, //    shot 06: monitor → projects
-  { id: 'room', from: 0.87, to: 1 }, //       shot 08: AFK space (interactive)
+  { id: 'city', from: 0, to: 0.25 }, //       shots 01-03: hero, umbrella, about
+  { id: 'lighter', from: 0.25, to: 0.38 }, // shot 04: flame → experience 01
+  { id: 'exhale', from: 0.38, to: 0.62 }, //  shot 05: smoke → experience 02-04, résumé
+  { id: 'desk', from: 0.62, to: 0.76 }, //    shot 06: drinking at the desk → projects 01-02
+  { id: 'still', from: 0.76, to: 0.88 }, //   shot 07: ashtray still life → projects 03-04
+  { id: 'room', from: 0.88, to: 1 }, //       shot 08: AFK space (interactive)
 ]
 const byId = Object.fromEntries(CHAPTERS.map((c) => [c.id, c]))
 export const CUTS = CHAPTERS.slice(1).map((c) => c.from)
@@ -25,7 +26,7 @@ export const g = (id, local) => {
 export const gLen = (id, local) => (byId[id].to - byId[id].from) * local
 
 // The veil starts rising 0.03 (global) before each cut: the last window of a chapter
-// must be fully faded by then (exhale: local ≈ 0.88, desk: ≈ 0.84).
+// must be fully faded by then (exhale: local ≈ 0.875, desk/still: ≈ 0.78).
 
 export function chapterAt(p) {
   for (const c of CHAPTERS) if (p < c.to) return c

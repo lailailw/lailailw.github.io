@@ -4,7 +4,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useTexture } from '@react-three/drei'
 import { scroll, director } from '../scroll'
 import { ui } from '../ui/store'
-import { PLATE1, UMBRELLA, CITY_END, PLATE3, PLATE9, PLATE4, PLATE5, PLATE6, PLATE8, uvToWorld } from './layout'
+import { PLATE1, UMBRELLA, CITY_END, PLATE3, PLATE4, PLATE5, PLATE6, PLATE7, PLATE8, PLATE9 } from './layout'
 import { CUTS, CITY, ROOM_INTERACTIVE, chapterAt, localIn, veilAt } from './timeline'
 
 const { damp, smoothstep, lerp } = THREE.MathUtils
@@ -23,6 +23,7 @@ function coverDistance(size, plateAspect, viewAspect, fovDeg) {
  * lighter: slow dolly toward the flame
  * exhale:  drift up with the smoke
  * desk:    push toward the monitor
+ * still:   slide along the table
  * room:    settle into the wide AFK shot, then free mouse-look
  */
 export function CameraRig() {
@@ -56,14 +57,26 @@ export function CameraRig() {
     return { pos, tgt }
   }, [aspect, plateAspect, camera.fov])
 
-  const shots = useMemo(() => {
-    const d = (plate, k) => coverDistance(plate.size, 1, aspect, camera.fov) * k
-    return {
-      d4: d(PLATE4, 0.88),
-      d5: d(PLATE5, 0.95),
-      d6: d(PLATE6, 0.86),
-      d8: d(PLATE8, 0.9),
-      flame: V(...uvToWorld(PLATE4, PLATE4.flameUv)),
+  /**
+   * Frame a plate: look at uv (cu, cv) from a distance where k = fraction of the plate height in view.
+   * k and the centre are clamped so the frame never leaves the plate, whatever the screen ratio.
+   */
+  const frame = useMemo(() => {
+    const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)
+    // over: allow pulling back past the plate height (up to the full width) — top/bottom then
+    // fade into black through the plate's edge falloff, like a soft letterbox
+    return (plate, cu, cv, k, p, t, over = false) => {
+      const pa = plate.aspect || 1
+      const kMax = over ? 0.98 * (pa / aspect) : 0.96 * Math.min(1, pa / aspect)
+      k = Math.min(k, kMax)
+      const visU = (k * aspect) / pa
+      cu = visU >= 1 ? 0.5 : THREE.MathUtils.clamp(cu, visU / 2, 1 - visU / 2)
+      cv = k >= 1 ? 0.5 : THREE.MathUtils.clamp(cv, k / 2, 1 - k / 2)
+      const [px, py, pz] = plate.position
+      const x = px + (cu - 0.5) * plate.size * pa
+      const y = py + (0.5 - cv) * plate.size
+      p.set(x, y, pz + (k * plate.size) / (2 * tan))
+      t.set(x, y, pz)
     }
   }, [aspect, camera.fov])
 
@@ -100,11 +113,10 @@ export function CameraRig() {
 
     if (cut.shown) {
       director.rain = 1
-      const [fx, fy, fz] = PLATE9.focus
       const k = ease(Math.min((state.clock.elapsedTime - cut.since) / 14, 1)) // slow push-in
-      tmp.p.set(fx + lerp(-0.3, 0.4, k), fy + lerp(-0.2, 0.1, k), fz + lerp(PLATE9.dist[0], PLATE9.dist[1], k))
-      tmp.t.set(fx + lerp(0, 0.5, k), fy + 0.2, fz)
-      amp = 0.35
+      // face sits right of frame, contact details on the bokeh to the left
+      frame(PLATE9, 0.45, 0.5, lerp(1.4, 1.2, k), tmp.p, tmp.t, true) // whole frame, then ease in
+      amp = 0.3
     } else if (ch.id === 'city') {
       const t = smoothstep(u, CITY.travelFrom, CITY.travelTo)
       director.t = t
@@ -117,30 +129,28 @@ export function CameraRig() {
       amp = lerp(0.45, 0.08, Math.sin(Math.PI * t)) * (t > 0.95 ? 1.4 : 1)
     } else if (ch.id === 'lighter') {
       director.rain = 0 // indoors
-      const [bx, by] = PLATE4.position
-      tmp.p.set(bx + lerp(-0.4, 0.9, e), by + lerp(-0.2, 0.6, e), shots.d4 * lerp(1.0, 0.68, e))
-      tmp.t.set(lerp(bx, shots.flame.x * 0.55 + bx * 0.45, e), lerp(by, shots.flame.y * 0.6, e), 0)
+      // slow dolly toward the flame (right of centre; experience card on the left)
+      frame(PLATE4, lerp(0.47, 0.55, e), lerp(0.5, 0.45, e), lerp(0.96, 0.64, e), tmp.p, tmp.t)
       amp = 0.3
     } else if (ch.id === 'exhale') {
       director.rain = 0.45
-      const [bx, by] = PLATE5.position
-      // widescreen shows only a band of the square plate: start on the mouth, rise with the smoke
-      tmp.p.set(bx + lerp(0.3, -0.5, e), by + lerp(1.2, 3.0, e), shots.d5 * lerp(1.0, 0.86, e))
-      tmp.t.set(bx + lerp(0.1, -0.9, e), by + lerp(1.5, 3.4, e), 0)
+      // pull back as he exhales: face + the whole smoke trail in frame
+      frame(PLATE5, lerp(0.5, 0.46, e), lerp(0.45, 0.5, e), lerp(0.9, 1.4, e), tmp.p, tmp.t, true)
       amp = 0.4
     } else if (ch.id === 'desk') {
       director.rain = 0
-      const [bx, by] = PLATE6.position
-      // monitor sits at the right edge: drift right and in, toward the screen
-      tmp.p.set(bx + lerp(1.0, 2.3, e), by + lerp(1.0, 1.7, e), shots.d6 * lerp(1.0, 0.86, e))
-      tmp.t.set(bx + lerp(1.2, 2.6, e), by + lerp(1.1, 1.9, e), 0)
+      // drift right and in, toward the monitor at the right edge
+      frame(PLATE6, lerp(0.5, 0.75, e), lerp(0.5, 0.42, e), lerp(0.96, 0.78, e), tmp.p, tmp.t)
       amp = 0.3
+    } else if (ch.id === 'still') {
+      director.rain = 0
+      // slide along the table, ashtray → phone, monitor glowing out of focus
+      frame(PLATE7, lerp(0.4, 0.6, e), lerp(0.56, 0.5, e), lerp(0.92, 0.82, e), tmp.p, tmp.t)
+      amp = 0.35
     } else {
       director.rain = 0
-      const [bx, by] = PLATE8.position
       const s = ease(Math.min(u / ROOM_INTERACTIVE, 1)) // settle, then hold for the AFK space
-      tmp.p.set(bx + lerp(0.8, 0.6, s), by + lerp(-0.4, 1.3, s), shots.d8 * lerp(0.82, 1.0, s))
-      tmp.t.set(bx + lerp(0.8, 0.6, s), by + lerp(-0.2, 1.4, s), 0)
+      frame(PLATE8, 0.52, lerp(0.42, 0.5, s), lerp(0.8, 0.94, s), tmp.p, tmp.t)
       amp = lerp(0.3, 0.32, s) // keep low: hotspots must not slide away from the cursor
       if (ui.afk) {
         // idle: slow, breathing drift

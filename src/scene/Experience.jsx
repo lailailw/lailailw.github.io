@@ -14,7 +14,7 @@ import { director } from '../scroll'
 import { ui } from '../ui/store'
 import { content } from '../content'
 import { IGNITE } from './timeline'
-import { PLATE1, PLATE2, UMBRELLA, PLATE3, PLATE9, PLATE4, PLATE5, PLATE6, PLATE8, uvToWorld, screenRect } from './layout'
+import { PLATE1, PLATE2, UMBRELLA, PLATE3, PLATE4, PLATE5, PLATE6, PLATE7, PLATE8, PLATE9, uvToWorld, screenRect } from './layout'
 
 const { smoothstep } = MathUtils
 const inCity = () => director.chapter === 'city'
@@ -35,8 +35,9 @@ const mouthPos = uvToWorld(PLATE5, PLATE5.mouthUv, 0.8 * PLATE5.depthScale + 0.2
 
 // desk: monitor types the project in view
 const isDesk = () => director.chapter === 'desk'
+const deskProjects = content.projects.filter((pr) => pr.ch === 'desk')
 const deskProject = () => {
-  const list = content.projects
+  const list = deskProjects
   let i = 0
   for (let k = 0; k < list.length; k++) if (director.local >= list[k].from - 0.02) i = k
   return list[i]
@@ -90,6 +91,7 @@ export function Experience() {
       <DepthPlate
         {...PLATE4}
         lightUv={PLATE4.flameUv}
+        lightMask={PLATE4.flameMask}
         maskPainted
         opacity={() => (director.chapter === 'lighter' ? 1 : 0)}
         exposure={plate4Exposure}
@@ -105,10 +107,14 @@ export function Experience() {
       <DepthPlate {...PLATE6} opacity={() => (isDesk() ? 1 : 0)} exposure={() => 0.95} />
       <Monitor {...screenRect(PLATE6)} getScreen={deskScreen} opacity={() => (isDesk() ? 1 : 0)} />
 
-      {/* chapter 5 — AFK room */}
+      {/* chapter 5 — still life / projects 03-04 */}
+      <DepthPlate {...PLATE7} opacity={() => (director.chapter === 'still' ? 1 : 0)} exposure={() => 1.0} />
+
+      {/* chapter 6 — AFK room */}
       <DepthPlate
         {...PLATE8}
         lightUv={PLATE8.lampUv}
+        lightMask={PLATE8.lampMask}
         lightColor="#ffcf96"
         maskPainted={() => (1 - lampTarget.v) * 0.85}
         opacity={() => (isRoom() ? 1 : 0)}

@@ -1,11 +1,11 @@
 // World layout. A plate is (size * imageAspect) wide and size tall; image coord (u,v) maps to
 // x = cx + (u - 0.5) * size * imageAspect, y = cy + (0.5 - v) * size.
-// Coordinates below were measured on the square placeholder crops: re-measure
-// uv points when hi-res plates with a different framing arrive.
+// Shots 01-03: measured on the square storyboard crops. Shots 04-09: measured on the
+// 830x307 "Noir Rain and Smoke" panels. Re-measure uv points if a plate is re-rendered.
 // Each chapter lives at its own x offset so scenes never overlap; the smoke veil hides the cut.
 
 export const uvToWorld = (plate, [u, v], lift = 0) => [
-  plate.position[0] + (u - 0.5) * plate.size,
+  plate.position[0] + (u - 0.5) * plate.size * (plate.aspect || 1),
   plate.position[1] + (0.5 - v) * plate.size,
   plate.position[2] + lift,
 ]
@@ -59,77 +59,93 @@ export const PLATE3 = {
   focus: FOCUS,
 }
 
-// ---------- contact outro (opens from Contact; not on the scroll path) ----------
-const C_FOCUS = [500, 0, 0]
-const C_FACE = [C_FOCUS[0] + 7.0, C_FOCUS[1] + 0.9] // face right, contact details on the left
-const P9_W = 2140 / 1024 // panel 9 grown 796 px to the left and 320 px to the right
-export const PLATE9 = {
-  src: '/plates/shot09_wide2.jpg',
-  depth: '/plates/shot09_wide2_depth.png',
-  size: 22,
-  depthScale: 2.5,
-  // the square part ends 320 px (of 1024) before the plate's right edge; face at u 0.52, v 0.45 of it
-  position: [C_FACE[0] + (0.48 + 320 / 1024) * 22 - (22 * P9_W) / 2, C_FACE[1] - 0.05 * 22, 0],
-  focus: C_FOCUS,
-  dist: [23, 20.5], // slow push-in after the cut
-}
+// ---------- chapters 2-6 + contact: "Noir Rain and Smoke" panels (830x307, ~2.7:1) ----------
+// size = plate height; width = size * aspect. Camera framing lives in CameraRig (frame()).
+const CINE = 830 / 307
 
-// ---------- chapter 2: lighter ----------
+// lighter
 export const PLATE4 = {
   src: '/plates/shot04.jpg',
   depth: '/plates/shot04_depth.png',
   size: 16,
+  aspect: CINE,
   depthScale: 2,
   position: [100, 0, 0],
-  flameUv: [0.68, 0.415], // centre of the painted flame (masked out; live flame replaces it)
-  flameBaseUv: [0.677, 0.5], // lighter nozzle
+  flameUv: [0.6, 0.41], // centre of the painted flame (masked out; live flame replaces it)
+  flameMask: [0.03, 0.1], // mask radii (plate-height units)
+  flameBaseUv: [0.598, 0.535], // lighter nozzle
 }
 
-// ---------- chapter 3: exhale ----------
+// exhale
 export const PLATE5 = {
   src: '/plates/shot05.jpg',
   depth: '/plates/shot05_depth.png',
   size: 16,
+  aspect: CINE,
   depthScale: 2.5,
+  edge: 0.12, // soft top/bottom falloff: exhale pulls back past the plate height
   position: [200, 0, 0],
-  mouthUv: [0.4, 0.36],
+  mouthUv: [0.37, 0.43],
 }
 
-// ---------- chapter 4: desk / projects ----------
+// desk / projects 01-02: drinking at the desk, monitor on the right edge
 export const PLATE6 = {
   src: '/plates/shot06.jpg',
   depth: '/plates/shot06_depth.png',
   size: 16,
+  aspect: CINE,
   depthScale: 2,
-  edge: 0.02, // monitor touches the right edge of the placeholder crop
+  edge: 0.02, // monitor touches the right edge
   position: [300, 0, 0],
-  screen: { uv: [0.826, 0.247, 0.995, 0.458], depth: 0.3 }, // u0 v0 u1 v1, flat depth stamped in the depth map
-  lampUv: [0.635, 0.31],
+  screen: { uv: [0.878, 0.2, 0.995, 0.56], depth: 0.3 }, // u0 v0 u1 v1, flat depth stamped in the depth map
 }
 
-// ---------- chapter 5: AFK room ----------
+// still life / projects 03-04: ashtray, bottles, monitor out of focus behind
+export const PLATE7 = {
+  src: '/plates/shot07.jpg',
+  depth: '/plates/shot07_depth.png',
+  size: 16,
+  aspect: CINE,
+  depthScale: 2.2,
+  position: [350, 0, 0],
+}
+
+// AFK room: slumped in the chair
 export const PLATE8 = {
   src: '/plates/shot08.jpg',
   depth: '/plates/shot08_depth.png',
   size: 16,
+  aspect: 830 / 309,
   depthScale: 2,
   position: [400, 0, 0],
-  screen: { uv: [0.874, 0.274, 0.984, 0.386], depth: 0.3 },
-  lampUv: [0.79, 0.235],
+  screen: { uv: [0.797, 0.125, 0.872, 0.35], depth: 0.3 },
+  lampUv: [0.725, 0.145],
+  lampMask: [0.06, 0.03],
   // hotspot anchors: [u, v, depth 0..1]
   hotspots: {
-    monitor: [0.93, 0.33, 0.3],
-    lamp: [0.8, 0.27, 0.35],
-    window: [0.56, 0.3, 0.05],
-    man: [0.33, 0.31, 0.55],
-    music: [0.17, 0.36, 0.5],
-    contact: [0.72, 0.42, 0.35],
+    monitor: [0.835, 0.24, 0.3],
+    lamp: [0.725, 0.15, 0.3],
+    window: [0.53, 0.28, 0.05],
+    man: [0.43, 0.33, 0.5],
+    music: [0.25, 0.33, 0.3],
+    contact: [0.66, 0.43, 0.3],
   },
+}
+
+// contact outro (opens from Contact; not on the scroll path): looking into the camera
+export const PLATE9 = {
+  src: '/plates/shot09.jpg',
+  depth: '/plates/shot09_depth.png',
+  size: 16,
+  aspect: 830 / 309,
+  depthScale: 2.5,
+  edge: 0.1, // soft letterbox: the camera pulls back past the plate height
+  position: [500, 0, 0],
 }
 
 /** world rect for a uv box on a plate (lift = depth * depthScale + 0.04) */
 export function screenRect(plate) {
   const [u0, v0, u1, v1] = plate.screen.uv
   const c = uvToWorld(plate, [(u0 + u1) / 2, (v0 + v1) / 2], plate.screen.depth * plate.depthScale + 0.04)
-  return { position: c, width: (u1 - u0) * plate.size, height: (v1 - v0) * plate.size }
+  return { position: c, width: (u1 - u0) * plate.size * (plate.aspect || 1), height: (v1 - v0) * plate.size }
 }
