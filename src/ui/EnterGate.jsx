@@ -13,7 +13,7 @@ export function EnterGate({ entered, onEnter }) {
       <h1 className="gate__title">{content.name}</h1>
       <p className="gate__sub">After the Rain</p>
       <button
-        className="gate__enter"
+        className="gate__enter glass"
         disabled={!ready}
         onClick={() => {
           audio.unlock()

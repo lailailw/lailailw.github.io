@@ -78,6 +78,14 @@ export function Overlay({ entered }) {
 
   return (
     <>
+      {/* liquid-glass refraction: a slow, low-frequency warp of what is behind the glass (Chromium only, see .lg-refract) */}
+      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
+        <filter id="lg-refract" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.006 0.009" numOctaves="2" seed="7" result="noise" />
+          <feGaussianBlur in="noise" stdDeviation="3" result="soft" />
+          <feDisplacementMap in="SourceGraphic" in2="soft" scale="46" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </svg>
       <div ref={root} className={`overlay ${entered ? 'overlay--on' : ''} ${ui.afk ? 'overlay--afk' : ''} ${ui.panel === 'contact' ? 'overlay--contact' : ''}`}>
         <nav className="nav">
           <span className="nav__mark">{content.name}</span>
@@ -140,7 +148,7 @@ export function Overlay({ entered }) {
         ))}
         <section className="cta" {...win(content.resumeCta, 0.03)} data-blur="1">
           <Decode as="p" className="cta__title" text={content.resumeCta.title} />
-          <a className="cta__button" href={content.resumeUrl} download>
+          <a className="cta__button glass" href={content.resumeUrl} download>
             {content.resumeCta.button}
           </a>
         </section>
@@ -168,7 +176,7 @@ export function Overlay({ entered }) {
           </p>
         )}
         {ui.interactive && audio.available && (
-          <div className="player">
+          <div className="player glass">
             <img className="player__cover" src={song.cover} alt="" />
             <div className="player__meta">
               <span className="player__kicker">{audio.playing ? 'now playing' : 'paused'}</span>
@@ -211,7 +219,7 @@ function Panel() {
   const close = () => setUI({ panel: null })
   return (
     <div className="panel" role="dialog" aria-modal="true" onClick={close}>
-      <div className="panel__card" onClick={(e) => e.stopPropagation()}>
+      <div className="panel__card glass" onClick={(e) => e.stopPropagation()}>
         <button className="panel__close" onClick={close} aria-label="Close">✕</button>
         <Decode as="h2" className="panel__title" text="Selected work" />
             <div className="panel__grid">
