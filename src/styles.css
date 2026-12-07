@@ -11,6 +11,8 @@
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { background: #030406; color: var(--ink); font-family: var(--sans); }
+/* set while Contact / Projects is open (Overlay.jsx); overflow hidden keeps the current scroll position */
+html.scroll-locked { overflow: hidden; overscroll-behavior: none; }
 html.locked, html.locked body { overflow: hidden; }
 body { min-height: 100vh; }
 

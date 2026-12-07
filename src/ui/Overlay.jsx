@@ -66,6 +66,15 @@ export function Overlay({ entered }) {
     }
   }, [])
 
+  // Contact / Projects open: freeze the page scroll so the film stays where the visitor left it
+  // (wheel, touch and keys would otherwise move it to another chapter behind the panel)
+  useEffect(() => {
+    if (!ui.panel) return
+    const html = document.documentElement
+    html.classList.add('scroll-locked')
+    return () => html.classList.remove('scroll-locked')
+  }, [ui.panel])
+
   // Esc closes panels
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && ui.panel && setUI({ panel: null })
