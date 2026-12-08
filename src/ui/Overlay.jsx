@@ -1,12 +1,15 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { content } from '../content'
-import { scroll } from '../scroll'
+import { scroll, director } from '../scroll'
 import { g, gLen } from '../scene/timeline'
 import { audio } from './audio'
 import { ui, setUI, subscribeUI, uiVersion } from './store'
 import { useLineTimeout } from '../scene/Room'
 import { Neon } from './Neon'
 import { Decode } from './Decode'
+import { Player } from './Player'
+import { SoundOrb } from './SoundOrb'
+import { ScrambleText } from './ScrambleText'
 
 const fade = (p, from, to, edge = 0.03) =>
   Math.min(Math.max((p - from) / edge, 0), 1) * Math.min(Math.max((to - p) / edge, 0), 1)
@@ -32,8 +35,10 @@ export function Overlay({ entered }) {
     let raf
     const tick = () => {
       const p = scroll.current
+      // the smoke veil is drawn in the canvas, under this HTML layer: hide the copy while it covers a cut
+      const clear = 1 - director.veil
       root.current.querySelectorAll('[data-from]').forEach((el) => {
-        const o = fade(p, +el.dataset.from, +el.dataset.to, +(el.dataset.edge || 0.03))
+        const o = fade(p, +el.dataset.from, +el.dataset.to, +(el.dataset.edge || 0.03)) * clear
         el.style.opacity = o
         // fading in from hidden → let Decode text inside replay
         if (o > 0.02 && !(el._shown > 0.02)) el.dispatchEvent(new Event('reveal'))
@@ -97,14 +102,23 @@ export function Overlay({ entered }) {
       </svg>
       <div ref={root} className={`overlay ${entered ? 'overlay--on' : ''} ${ui.afk ? 'overlay--afk' : ''} ${ui.panel === 'contact' ? 'overlay--contact' : ''}`}>
         <nav className="nav">
-          <span className="nav__mark">{content.name}</span>
+          <ScrambleText className="nav__mark" text={content.name} />
           <div className="nav__links">
             <a href={content.resumeUrl} target="_blank" rel="noreferrer">Resume</a>
             <button className="nav__sound" onClick={() => setUI({ panel: 'projects' })}>Projects</button>
             <button className="nav__sound" onClick={() => setUI({ panel: 'contact' })}>Contact</button>
             {audio.available && (
-              <button className="nav__sound" onClick={() => audio.toggle()}>
-                {audio.playing ? 'Sound ◼' : 'Sound ▶'}
+              <button
+                className={`sound-pill ${audio.playing ? 'is-on' : 'is-off'}`}
+                title={audio.playing ? 'Sound on' : 'Sound off'}
+                onClick={() => audio.toggle()}
+                aria-label={audio.playing ? 'Mute sound' : 'Play sound'}
+                aria-pressed={audio.playing}
+              >
+                {/* muted: soft rings pulse out of the orb to say "there is sound here" */}
+                <span className="sound-pill__ring" aria-hidden="true" />
+                <span className="sound-pill__ring" aria-hidden="true" />
+                <SoundOrb playing={audio.playing} size={38} />
               </button>
             )}
           </div>
@@ -178,28 +192,14 @@ export function Overlay({ entered }) {
         ))}
 
         {/* room: AFK space */}
-        {ui.interactive && !ui.afk && <p className="room-hint">{content.room.hint}</p>}
+        {ui.interactive && !ui.afk && <p className="room-hint"><span className="room-hint__breath">{content.room.hint}</span></p>}
         {ui.line && (
           <p key={ui.line.at} className="caption caption--line">
             {ui.line.text}
           </p>
         )}
         {ui.interactive && audio.available && (
-          <div className="player glass">
-            <img className="player__cover" src={song.cover} alt="" />
-            <div className="player__meta">
-              <span className="player__kicker">{audio.playing ? 'now playing' : 'paused'}</span>
-              <Decode className="player__title" text={song.title} key={song.title} />
-              <span className="player__credit">{content.songCredit}</span>
-            </div>
-            <div className="player__ctrl">
-              <button onClick={() => audio.prev()} aria-label="Previous">⏮</button>
-              <button onClick={() => audio.toggle()} aria-label={audio.playing ? 'Pause' : 'Play'}>
-                {audio.playing ? '❚❚' : '▶'}
-              </button>
-              <button onClick={() => audio.next()} aria-label="Next">⏭</button>
-            </div>
-          </div>
+          <Player />
         )}
         {ui.afk && <p className="afk-mark">afk · move to wake</p>}
       </div>

@@ -40,7 +40,8 @@ npm run dev      # http://localhost:5173
 | Live monitor screens | `src/scene/Monitor.jsx` |
 | Cipher-decode text (headings, labels, dates, names) | `src/ui/Decode.jsx` (glyph style: `.dc__c` in `styles.css`) |
 | AFK room (hotspots, lightning, auto music) | `src/scene/Room.jsx`, `src/ui/store.js` |
-| Playlist | `src/ui/audio.js` (songs listed in `content.js`) |
+| Playlist / player (compact pill ↔ card with scrubber) | `src/ui/audio.js`, `src/ui/Player.jsx` (songs listed in `content.js`) |
+| Scene 1 billboard clock (KL time) | `src/scene/BillboardClock.jsx` (corners: `PLATE1.billboard`) |
 | Post FX (bloom, grain, vignette) | `src/scene/Experience.jsx` |
 
 ## Swapping in real assets
@@ -69,4 +70,7 @@ npm run dev      # http://localhost:5173
 - **Room storm:** rain on the glass, the storm's flash and the lightning bolt only draw inside `public/plates/shot08_window.png`
   (white = glass). Rebuild it after swapping the room render: `python3 scripts/window_mask.py public/plates/shot08.jpg public/plates/shot08_window.png [preview.png]`
   and re-check `BOLT_X` in `src/scene/Room.jsx` (open stretches of sky). Full strikes every 9–21 s, distant flicker in between.
+- **Plate extras (DepthPlate props):** `ripple` + `floorFrom` (rain rings on a wet floor, shot 01), `swallow` + `swallowUv/R`
+  (throat warp, shot 06, `PLATE6.throatUv`), `lightUv2/lightMask2` (a second painted lamp dimmed with the first, room's left lamp).
+  Shader edits need a full page reload; Vite's hot update does not recompile the material.
 - **Resume:** `public/resume.pdf`. Experience copy in `content.js` is condensed from it.

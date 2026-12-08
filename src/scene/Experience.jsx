@@ -9,6 +9,7 @@ import { Flame } from './Flame'
 import { Smoke } from './Smoke'
 import { Veil } from './Veil'
 import { Monitor } from './Monitor'
+import { BillboardClock } from './BillboardClock'
 import { RoomDriver, Hotspots, flashLevel, boltLevel } from './Room'
 import { director } from '../scroll'
 import { ui } from '../ui/store'
@@ -35,6 +36,24 @@ const mouthPos = uvToWorld(PLATE5, PLATE5.mouthUv, 0.76 * PLATE5.depthScale) // 
 
 // desk: monitor types the project in view
 const isDesk = () => director.chapter === 'desk'
+// he's drinking: a few slow, small swallows after the scene opens, then still. Restarts each visit.
+const GULPS = [1.2, 3.6, 7.5] // seconds after the desk scene appears
+const GULP_T = 1.7 // each swallow: the throat lifts slightly, then settles
+let deskSince = null
+const swallowLevel = () => {
+  if (!isDesk()) {
+    deskSince = null
+    return 0
+  }
+  const now = performance.now() / 1000
+  if (deskSince === null) deskSince = now
+  const t = now - deskSince
+  for (const g of GULPS) {
+    const x = (t - g) / GULP_T
+    if (x >= 0 && x < 1) return Math.sin(x * Math.PI) ** 2 * 0.45 // eased in and out, low-key
+  }
+  return 0
+}
 const deskProjects = content.projects.filter((pr) => pr.ch === 'desk')
 const deskProject = () => {
   const list = deskProjects
@@ -79,7 +98,8 @@ export function Experience() {
       <pointLight position={[-3, 1, -6]} intensity={6} color="#4a6aa8" />
 
       {/* chapter 1 — city */}
-      <DepthPlate {...PLATE1} opacity={plate1Opacity} />
+      <DepthPlate {...PLATE1} opacity={plate1Opacity} ripple={() => director.rain} />
+      <BillboardClock {...screenQuad({ ...PLATE1, screen: PLATE1.billboard })} opacity={plate1Opacity} />
       <DepthPlate {...PLATE2} opacity={plate2Opacity} />
       <Umbrella position={UMBRELLA.position} rotation={UMBRELLA.rotation} visible={umbrellaVisible} />
       <DepthPlate {...PLATE3} opacity={plate3Opacity} />
@@ -104,7 +124,14 @@ export function Experience() {
       <Smoke position={mouthPos} opacity={() => (director.chapter === 'exhale' ? 1 : 0)} />
 
       {/* chapter 4 — desk / projects */}
-      <DepthPlate {...PLATE6} opacity={() => (isDesk() ? 1 : 0)} exposure={() => 0.95} />
+      <DepthPlate
+        {...PLATE6}
+        opacity={() => (isDesk() ? 1 : 0)}
+        exposure={() => 0.95}
+        swallow={swallowLevel}
+        swallowUv={PLATE6.throatUv}
+        swallowR={PLATE6.throatR}
+      />
       <Monitor {...screenQuad(PLATE6)} getScreen={deskScreen} opacity={() => (isDesk() ? 1 : 0)} />
 
       {/* chapter 5 — still life / projects 03-04 */}
@@ -115,6 +142,8 @@ export function Experience() {
         {...PLATE8}
         lightUv={PLATE8.lampUv}
         lightMask={PLATE8.lampMask}
+        lightUv2={PLATE8.lamp2Uv}
+        lightMask2={PLATE8.lamp2Mask}
         lightColor="#ffcf96"
         maskPainted={() => (1 - lampTarget.v) * 0.85}
         opacity={() => (isRoom() ? 1 : 0)}

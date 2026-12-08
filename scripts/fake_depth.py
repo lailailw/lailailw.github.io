@@ -6,7 +6,7 @@ Real pipeline later: run Depth Anything V2 on each hi-res plate, save as shotNN_
 import sys
 from pathlib import Path
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 out = Path(sys.argv[1])
 N = 512
@@ -15,10 +15,29 @@ y, x = np.mgrid[0:N, 0:N] / N
 def ellipse(cx, cy, rx, ry):
     return (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2) <= 1
 
-def save(name, d, blur=12, stamps=()):
-    """stamps: (u0, v0, u1, v1, value) flat rects applied after blur (e.g. screens that get a live overlay)."""
+def poly(pts):
+    """mask of a polygon given in uv (v down)"""
+    m = Image.new("L", (N, N), 0)
+    ImageDraw.Draw(m).polygon([(u * N, v * N) for u, v in pts], fill=1)
+    return np.asarray(m).astype(bool)
+
+def save(name, d, blur=12, stamps=(), lines=()):
+    """stamps: (u0, v0, u1, v1, value) flat rects applied after blur (e.g. screens that get a live overlay).
+    lines: (u0, v0, u1, v1, half_width, value) straight objects (poles) pinned to one depth after the blur:
+    constant along the line, feathered only across it, so the displacement can't bend them."""
     img = Image.fromarray((np.clip(d, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(blur))
-    a = np.asarray(img).copy()
+    a = np.asarray(img).astype(float)
+    for u0, v0, u1, v1, hw, val in lines:
+        du, dv = u1 - u0, v1 - v0
+        L = np.hypot(du, dv)
+        dist = np.abs((x - u0) * dv - (y - v0) * du) / L                 # perpendicular distance (uv)
+        t = np.clip(((x - u0) * du + (y - v0) * dv) / L ** 2, 0, 1)      # position along the line
+        v_a, v_b = val if isinstance(val, tuple) else (val, val)
+        target = v_a + (v_b - v_a) * t                                    # linear along it: stays straight
+        w = np.clip((hw * 3 - dist) / (hw * 2), 0, 1)                     # 1 within hw, fades out by 3*hw
+        w = w * w * (3 - 2 * w)
+        a = a * (1 - w) + target * 255 * w
+    a = a.astype(np.uint8)
     for u0, v0, u1, v1, val in stamps:
         a[int(v0 * N):int(v1 * N), int(u0 * N):int(u1 * N)] = int(val * 255)
     Image.fromarray(a).save(out / name)
@@ -44,13 +63,15 @@ d[ellipse(0.06, 0.55, 0.12, 0.3)] = 0.75        # passer-by left (near, blurred)
 d[ellipse(0.92, 0.8, 0.16, 0.25)] = 0.75        # passer-by right
 save("shot02_depth.png", d, blur=14)
 
-# shot03 (Cyber-Noir panel 3): face-on under umbrella
+# shot03 (Cyber-Noir panel 3): face-on under umbrella. Straight things (canopy rim, pole) need constant
+# depth along them or the displacement bends them: the canopy follows the rim and sits at the head's depth,
+# the pole is a straight strip running past the frame edge.
 d = np.full((N, N), 0.08)
-d[y < 0.32] = 0.55                           # canopy overhead
+d[poly([(0, 0), (1, 0), (1, 0.33), (0.987, 0.36), (0.8, 0.4), (0.71, 0.42), (0.3, 0.42),
+        (0.178, 0.47), (0, 0.62)])] = 0.8              # canopy, down to the rim
 d[ellipse(0.54, 0.45, 0.22, 0.27)] = 0.82   # head + hair
 d[ellipse(0.52, 1.02, 0.55, 0.36)] = 0.9    # shoulders / coat
-d[ellipse(0.27, 0.75, 0.035, 0.45)] = 0.85  # shaft + hand
-save("shot03_depth.png", d, blur=16)
+save("shot03_depth.png", d, blur=16, lines=[(0.149, -0.1, 0.3235, 1.1, 0.02, (0.6, 0.9))])  # umbrella shaft, pinned straight
 
 # ---- shots 04-09: "Noir Rain and Smoke" panels (~2.7:1). Depth maps stay square: they are
 # sampled by uv, so every coordinate below is in uv (0..1 across the wide frame). ----

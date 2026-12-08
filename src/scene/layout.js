@@ -20,6 +20,9 @@ export const PLATE1 = {
   depthScale: 2,
   position: [0, 0, 0],
   umbrellaUv: [0.485, 0.18], // painted canopy centre (push-in target)
+  // billboard on the right (TL TR BR BL uv): live KL clock. The skyline there is flat in the depth map (0.06)
+  billboard: { quad: [[0.7030, 0.2310], [0.7565, 0.1850], [0.7597, 0.3140], [0.7050, 0.3398]], depth: 0.06 }, // per the hand draft: steeper top edge than the painted board; opaque, so it also covers the white rim
+  floorFrom: 0.66, // wet street starts here (image v): rain ripples below
 }
 
 // panel 2: overhead shot. Positioned so its painted umbrella lines up with panel 1's on screen.
@@ -54,7 +57,7 @@ export const PLATE3 = {
   src: '/plates/shot03_wide.jpg', // panel 3 widened to the right (face at u 0.55 of the square part)
   depth: '/plates/shot03_wide_depth.png',
   size: 22,
-  depthScale: 3,
+  depthScale: 2.2, // softer relief: less stretching around the umbrella shaft
   // square part starts at the plate's left edge; face sits 0.55 * size into it
   position: [P3_FACE[0] - 0.55 * 22 + (22 * WIDE) / 2, P3_FACE[1], FOCUS[2]],
   focus: FOCUS,
@@ -101,6 +104,8 @@ export const PLATE6 = {
   position: [300, 0, 0],
   // screen corners TL, TR, BR, BL (uv; the monitor is seen in perspective), flat depth stamped in the depth map
   screen: { quad: [[0.906, 0.278], [0.998, 0.257], [0.998, 0.531], [0.907, 0.534]], depth: 0.3 },
+  throatUv: [0.54, 0.4], // Adam's apple, for the swallow
+  throatR: [0.022, 0.045],
 }
 
 // still life / projects 03-04: ashtray, bottles, monitor out of focus behind
@@ -124,12 +129,14 @@ export const PLATE8 = {
   screen: { quad: [[0.785, 0.266], [0.886, 0.23], [0.883, 0.399], [0.782, 0.414]], depth: 0.3 }, // TL TR BR BL
   lampUv: [0.715, 0.23], // desk lamp shade opening
   lampMask: [0.04, 0.025],
+  lamp2Uv: [0.228, 0.332], // left desk lamp: dims with the right one when the lamp is switched off
+  lamp2Mask: [0.022, 0.02],
   // hotspot anchors: [u, v, depth 0..1]
   hotspots: {
     monitor: [0.834, 0.32, 0.3],
     lamp: [0.72, 0.215, 0.3],
     window: [0.585, 0.3, 0.05], // city through the glass, between him and the lamp
-    man: [0.43, 0.25, 0.5],
+    man: [0.385, 0.33, 0.5],
     music: [0.17, 0.39, 0.4], // the speaker
     contact: [0.79, 0.47, 0.3], // desk, by the glass bowl
   },

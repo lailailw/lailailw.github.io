@@ -5,6 +5,11 @@ const el = typeof Audio !== 'undefined' ? new Audio() : null
 const listeners = new Set()
 const emit = () => listeners.forEach((f) => f())
 let fadeRaf
+// analyser for the sound orb. Created in the unlock gesture and only wired in once the context is
+// running: routing the element through a suspended context would silence it.
+let actx = null
+let analyser = null
+let bins = null
 
 export const audio = {
   available: false,
@@ -26,11 +31,36 @@ export const audio = {
     if (!el) return
     el.muted = true
     el.play().then(() => { el.pause(); el.muted = false }).catch(() => { el.muted = false })
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext
+      if (!AC || actx) return
+      actx = new AC()
+      actx.resume().then(() => {
+        if (actx.state !== 'running' || analyser) return
+        const src = actx.createMediaElementSource(el)
+        analyser = actx.createAnalyser()
+        analyser.fftSize = 256
+        analyser.smoothingTimeConstant = 0.75
+        bins = new Uint8Array(analyser.frequencyBinCount)
+        src.connect(analyser)
+        analyser.connect(actx.destination)
+      }).catch(() => {})
+    } catch { /* no analyser: the orb falls back to a synthetic pulse */ }
+  },
+  // 0..1 loudness of the bass/mids right now, or -1 when there is no analyser
+  get level() {
+    if (!analyser || !this.playing) return analyser ? 0 : -1
+    analyser.getByteFrequencyData(bins)
+    let sum = 0
+    const n = 24 // low end of 128 bins: kick, bass, voice
+    for (let i = 1; i <= n; i++) sum += bins[i]
+    return Math.min(1, sum / n / 200)
   },
   play({ fade = 0 } = {}) {
     if (!el) return
     cancelAnimationFrame(fadeRaf)
     const target = 0.6
+    if (actx && actx.state !== 'running') actx.resume().catch(() => {})
     el.volume = fade ? 0 : target
     el.play()
       .then(() => {
@@ -70,6 +100,16 @@ export const audio = {
     const was = this.playing
     this.load(this.index - 1)
     if (was) this.play()
+  },
+  // playback position (read every frame by the player's progress bar, never pushed through emit)
+  get time() {
+    return el ? el.currentTime : 0
+  },
+  get duration() {
+    return el && isFinite(el.duration) ? el.duration : 0
+  },
+  seek(frac) {
+    if (el && this.duration) el.currentTime = Math.min(Math.max(frac, 0), 1) * this.duration
   },
   subscribe(f) {
     listeners.add(f)

@@ -27,11 +27,18 @@ const fragmentShader = /* glsl */ `
   uniform float uAspect;
   uniform vec3 uLightColor;
   uniform float uMaskPainted; // 1 = hide the light source painted into the photo
+  uniform vec2 uLightUv2;     // optional second painted lamp, dimmed together with the first
+  uniform vec2 uMask2;
+  uniform float uHas2;
   uniform float uFlash;       // lightning: lifts the bright window area most
   uniform sampler2D uWin;     // optional window mask (white = glass / storm outside)
   uniform float uHasWin;
   uniform float uTime;
   uniform vec3 uBolt;         // lightning bolt: x (uv), seed, strength
+  uniform vec3 uSwallow;      // throat warp: centre uv (x, y), strength -1..1
+  uniform vec2 uSwallowR;     // its radii (plate-height units)
+  uniform float uRipple;      // rain ripples on a wet floor: strength (0 = off)
+  uniform float uFloor;       // floor starts at this GL v (below it)
   varying vec2 vUv;
 
   float hash1(float x) { return fract(sin(x * 127.1) * 43758.5453); }
@@ -53,6 +60,30 @@ const fragmentShader = /* glsl */ `
     return thin * tail * on;
   }
 
+  // rain ripples on the street: cells laid out in ground space (wider and taller near the camera),
+  // each cell rings out from a random point on its own clock
+  float ripples(vec2 uv) {
+    float below = uFloor - uv.y;                      // 0 at the floor's far edge, grows toward the camera
+    if (below <= 0.0) return 0.0;
+    float z = 1.0 / (below + 0.04);                   // ground depth: big far away
+    vec2 g = vec2((uv.x - 0.5) * uAspect * z * 0.55, z * 0.55);
+    float acc = 0.0;
+    for (int k = 0; k < 2; k++) {
+      vec2 q = g * (k == 0 ? 1.0 : 1.7) + float(k) * 7.31;
+      vec2 id = floor(q);
+      vec2 f = fract(q) - 0.5;
+      float h = hash1(id.x * 17.0 + id.y * 131.0 + float(k) * 3.0);
+      vec2 o = vec2(hash1(h * 91.0), hash1(h * 53.0)) - 0.5;
+      float t = fract(uTime * (0.7 + h * 0.6) + h * 9.0);
+      vec2 dvec = (f - o * 0.6) * vec2(1.0, 2.2);    // squashed: rings lie flat on the ground
+      float d = length(dvec);
+      float r = t * 0.42;
+      float ring = exp(-pow((d - r) * 22.0, 2.0)) * (1.0 - t) * (1.0 - t);
+      acc += ring;
+    }
+    return acc * smoothstep(0.0, 0.05, below);
+  }
+
   // jagged bolt from the top of the sky down to the skyline
   float bolt(vec2 uv, float bx, float seed, float aspect) {
     float v = uv.y;
@@ -67,12 +98,35 @@ const fragmentShader = /* glsl */ `
   }
 
   void main() {
-    vec4 c = texture2D(uMap, vUv);
+    // swallowing: a small soft bump in the throat slides up and back (a uv warp, so the skin texture moves)
+    vec2 ds = (vUv - uSwallow.xy) * vec2(uAspect, 1.0) / uSwallowR;
+    float gs = exp(-dot(ds, ds) * 1.6) * uSwallow.z;
+    vec4 c = texture2D(uMap, vUv - vec2(0.0, gs * uSwallowR.y * 0.2));
+    c.rgb *= 1.0 + gs * 0.05;               // the bump catches a little light
+    if (uRipple > 0.0) {
+      // brightens what the wet street reflects; dark coats and shoes barely change (no mask needed)
+      float rp = ripples(vUv) * uRipple;
+      float l0 = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+      c.rgb += (c.rgb * 2.2 + vec3(0.05, 0.06, 0.08)) * rp * smoothstep(0.006, 0.05, l0); // linear light
+    }
     vec2 d0 = (vUv - uLightUv) * vec2(uAspect, 1.0); // plate-height units, so wide plates stay round
     float dist = length(d0 * vec2(1.0, 0.4));
     // hide the light baked into the photo; the live 3D light replaces it
     float painted = 1.0 - smoothstep(1.0, 1.6, length(d0 / uMask));
     c.rgb *= 1.0 - painted * uMaskPainted;
+    if (uHas2 > 0.5) {
+      // second lamp switched off: no dark blob. Inside a wide soft zone (shade + the haze cone under it)
+      // only pixels brighter than the room are pulled down to room level, so the shade, wall and
+      // bottles keep their texture and the bulb ends up a dim, faintly warm grey.
+      vec2 d2 = (vUv - uLightUv2) * vec2(uAspect, 1.0);
+      vec2 q2 = (d2 + vec2(0.0, uMask2.y * 2.5)) / (uMask2 * vec2(4.8, 7.5)); // centred a little under the bulb
+      float zone2 = 1.0 - smoothstep(0.35, 1.0, length(q2));
+      float l2 = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+      float cap2 = 0.014;                                    // linear: about the haze-free wall
+      vec3 off2 = c.rgb * min(1.0, cap2 / max(l2, 1e-4));
+      off2 = mix(vec3(dot(off2, vec3(0.299, 0.587, 0.114))), off2, 0.5); // the yellow drains too
+      c.rgb = mix(c.rgb, off2, zone2 * min(1.0, uMaskPainted / 0.85));
+    }
     // warm falloff lighting the scene around the source
     float glow = exp(-dist * 6.0) * uLight;
     c.rgb = c.rgb * (uExposure + glow * 1.6 * uLightColor) + uLightColor * glow * 0.04;
@@ -121,6 +175,13 @@ export function DepthPlate({
   lightColor = '#ffb46b',
   maskPainted = false,
   lightMask = [0.035, 0.0875],
+  swallow = null, // () => -1..1, with swallowUv / swallowR
+  swallowUv = [0.5, 0.5],
+  swallowR = [0.02, 0.04],
+  ripple = null, // () => 0..1 strength of rain ripples below floorFrom
+  floorFrom = 0.7,
+  lightUv2 = null, // second painted lamp (image uv, v down), switched with the first
+  lightMask2 = [0.03, 0.03],
   position,
   rotation,
 }) {
@@ -144,14 +205,21 @@ export function DepthPlate({
       uLightColor: { value: new THREE.Color(lightColor) },
       uMaskPainted: { value: maskPainted === true ? 1 : 0 },
       uMask: { value: new THREE.Vector2(lightMask[0], lightMask[1]) },
+      uLightUv2: { value: new THREE.Vector2(lightUv2 ? lightUv2[0] : 0, lightUv2 ? 1 - lightUv2[1] : 0) },
+      uMask2: { value: new THREE.Vector2(lightMask2[0], lightMask2[1]) },
+      uHas2: { value: lightUv2 ? 1 : 0 },
       uAspect: { value: aspect },
       uFlash: { value: 0 },
       uWin: { value: winMap },
       uHasWin: { value: windowMask ? 1 : 0 },
       uTime: { value: 0 },
       uBolt: { value: new THREE.Vector3(0.5, 0, 0) },
+      uSwallow: { value: new THREE.Vector3(swallowUv[0], 1 - swallowUv[1], 0) },
+      uSwallowR: { value: new THREE.Vector2(swallowR[0], swallowR[1]) },
+      uRipple: { value: 0 },
+      uFloor: { value: 1 - floorFrom },
     }),
-    [winMap, windowMask, map, depthMap, depthScale, edge, lightUv, lightColor, maskPainted, lightMask, aspect],
+    [winMap, windowMask, map, depthMap, depthScale, edge, lightUv, lightColor, maskPainted, lightMask, lightUv2, lightMask2, swallowUv, swallowR, floorFrom, aspect],
   )
 
   useFrame((state) => {
@@ -159,6 +227,8 @@ export function DepthPlate({
     const u = mat.current.uniforms
     u.uTime.value = state.clock.elapsedTime
     if (bolt) u.uBolt.value.set(...bolt())
+    if (swallow) u.uSwallow.value.z = swallow()
+    if (ripple) u.uRipple.value = ripple()
     u.uOpacity.value = o
     u.uExposure.value = exposure()
     u.uLight.value = light()
