@@ -321,7 +321,7 @@ body { min-height: 100vh; }
 .gate__enter.is-ready .gate__ring + .gate__ring { animation-delay: 1.4s; }
 
 @media (max-width: 720px) {
-  .nav { padding: 1.1rem 1.2rem; }
+  .nav { padding: 1.1rem 1.2rem; justify-content: center; } /* name is hidden: centre the links */
   .nav__mark { display: none; }
   .nav__links { gap: 1.1rem; }
   .hero { left: 1.3rem; right: 1.3rem; bottom: 5rem; }
