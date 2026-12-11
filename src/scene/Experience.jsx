@@ -15,6 +15,7 @@ import { director } from '../scroll'
 import { ui } from '../ui/store'
 import { content } from '../content'
 import { IGNITE } from './timeline'
+import { perf } from '../perf'
 import { PLATE1, PLATE2, UMBRELLA, PLATE3, PLATE4, PLATE5, PLATE6, PLATE7, PLATE8, PLATE9, uvToWorld, screenQuad } from './layout'
 
 const { smoothstep } = MathUtils
@@ -157,15 +158,32 @@ export function Experience() {
       <Hotspots />
       <RoomDriver />
 
-      <Rain />
+      {/* phones: a lighter shower, drawn a touch brighter so it still reads */}
+      <Rain {...(perf.phone ? { count: perf.lowBattery ? 2000 : 3500, intensity: 0.45 } : {})} />
       <Veil />
 
-      <EffectComposer multisampling={0}>
-        <Bloom mipmapBlur intensity={0.8} luminanceThreshold={0.45} luminanceSmoothing={0.3} />
-        <ChromaticAberration offset={new Vector2(0.0006, 0.0004)} radialModulation modulationOffset={0.4} />
-        <Noise opacity={0.06} />
-        <Vignette offset={0.25} darkness={0.85} />
-      </EffectComposer>
+      {perf.phone ? (
+        // phones: shallower bloom (none on low battery), no chromatic aberration
+        perf.lowBattery ? (
+          <EffectComposer multisampling={0}>
+            <Noise opacity={0.06} />
+            <Vignette offset={0.25} darkness={0.85} />
+          </EffectComposer>
+        ) : (
+          <EffectComposer multisampling={0}>
+            <Bloom mipmapBlur levels={4} intensity={0.8} luminanceThreshold={0.45} luminanceSmoothing={0.3} />
+            <Noise opacity={0.06} />
+            <Vignette offset={0.25} darkness={0.85} />
+          </EffectComposer>
+        )
+      ) : (
+        <EffectComposer multisampling={0}>
+          <Bloom mipmapBlur intensity={0.8} luminanceThreshold={0.45} luminanceSmoothing={0.3} />
+          <ChromaticAberration offset={new Vector2(0.0006, 0.0004)} radialModulation modulationOffset={0.4} />
+          <Noise opacity={0.06} />
+          <Vignette offset={0.25} darkness={0.85} />
+        </EffectComposer>
+      )}
     </>
   )
 }

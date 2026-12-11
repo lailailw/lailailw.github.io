@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { audio } from './audio'
+import { perf } from '../perf'
 
 const N = 110 // particles on the sphere
 const reduced = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -37,6 +38,7 @@ export function SoundOrb({ size = 34, playing }) {
     let lvl = 0
 
     const frame = (now) => {
+      if (perf.phone && now - last < 30) { raf = requestAnimationFrame(frame); return } // phones: ~30fps
       const dt = Math.min(0.05, (now - last) / 1000)
       last = now
       const t = now / 1000

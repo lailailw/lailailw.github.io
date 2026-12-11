@@ -18,4 +18,4 @@ export function initScroll() {
   }
 }
 
-if (import.meta.env.DEV) window.__film = { scroll, director }
+if (import.meta.env.DEV) Object.assign((window.__film ||= {}), { scroll, director })

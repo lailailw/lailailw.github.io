@@ -103,7 +103,8 @@ export function CameraRig() {
     // near a cut, slow down so a big jump (End key, scrollbar drag) can't skip past the smoke veil
     const step = next - scroll.current
     const nearCut = CUTS.some((c) => Math.min(scroll.current, next) < c + 0.03 && Math.max(scroll.current, next) > c - 0.03)
-    if (nearCut && Math.abs(step) > 0.004) next = scroll.current + Math.sign(step) * 0.004
+    const cap = 0.004 * Math.min(3, dt * 60) // per-frame at 60fps; scaled so 30fps phones cross cuts at the same speed
+    if (nearCut && Math.abs(step) > cap) next = scroll.current + Math.sign(step) * cap
     scroll.current = next
     const p = scroll.current
 
